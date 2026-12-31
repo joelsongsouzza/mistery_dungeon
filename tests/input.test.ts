@@ -38,14 +38,15 @@ describe('keyToAction', () => {
     expect(keyToAction(key)).toEqual({ type: 'move', dir: { x, y } });
   });
 
-  it('espaço espera, F toma fôlego, R liga/desliga reações', () => {
+  it('espaço espera, F toma fôlego, X ou J atacam', () => {
     expect(keyToAction(' ')).toEqual({ type: 'wait' });
     expect(keyToAction('f')).toEqual({ type: 'secondWind' });
-    expect(keyToAction('r')).toEqual({ type: 'toggleReactions' });
+    expect(keyToAction('x')).toEqual({ type: 'attack' });
+    expect(keyToAction('J')).toEqual({ type: 'attack' });
   });
 
   it('ignora as outras teclas', () => {
-    expect(keyToAction('x')).toBeNull();
+    expect(keyToAction('r')).toBeNull();
     expect(keyToAction('Tab')).toBeNull();
     expect(keyToAction('toString')).toBeNull();
   });

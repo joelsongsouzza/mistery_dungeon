@@ -39,7 +39,6 @@ export function createMonster(kind: MonsterKind, id: string, pos: Pos): Creature
     pos: { ...pos },
     hp: stats.maxHp,
     movement: 0,
-    reactionUsed: false,
     alerted: false,
   };
 }

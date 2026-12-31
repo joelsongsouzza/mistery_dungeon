@@ -28,7 +28,6 @@ export type Creature = {
   vulnerabilities: DamageType[];
   undeadFortitude: boolean;
   movement: number;
-  reactionUsed: boolean;
   alerted: boolean;
   /** Desvantagem no próximo ataque (Sap), até o turno seguinte de quem acertou. */
   sapped?: boolean;

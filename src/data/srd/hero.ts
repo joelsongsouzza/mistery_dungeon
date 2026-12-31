@@ -33,7 +33,6 @@ export function createHero(pos: Pos): Creature {
     vulnerabilities: [],
     undeadFortitude: false,
     movement: 0,
-    reactionUsed: false,
     alerted: false,
   };
 }

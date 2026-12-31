@@ -10,13 +10,14 @@ Jogo de navegador (celular e computador) no estilo *mystery dungeon*, em pixel a
 Desça pelas escadas até o fim do 3º andar e saia vivo. Esqueletos e zumbis ficam no caminho, e os ataques usam dados de D&D (d20 para acertar).
 
 - O jogo é por turnos: os inimigos só se mexem depois de você. Em cada turno você anda 1 quadrado **ou** faz 1 ação (atacar ou esperar).
-- Para atacar, ande contra o inimigo vizinho ou toque nele. Na diagonal também vale.
+- Para atacar, aperte **Atacar**: o golpe vai para onde o herói está virado (a setinha amarela). Se não houver ninguém ali, ele vira para um inimigo vizinho. Sem ninguém por perto, golpeia o ar e gasta o turno. Tocar num inimigo vizinho também ataca.
+- Andar contra um inimigo não ataca, só vira para ele.
 - **Fôlego** (Retomar o Fôlego): recupera 1d10+1 PV (pontos de vida). Não gasta o turno, vale 1 vez por turno e tem 2 usos por andar.
 - **Descanso na escada:** ao descer, seus PV voltam ao máximo e o Fôlego volta a ter 2 usos.
 - **Espada longa:** quem você acerta tem desvantagem (rola 2 dados e fica com o pior) no próximo ataque, se ele vier antes do seu próximo turno.
 - O 1º andar tem 1 monstro, o 2º tem 2 e o 3º tem 3.
 - **Defesa:** o guerreiro tem o Estilo de Luta Defesa (+1 na CA, a dificuldade de acertá-lo).
-- **Reações:** com "sim", seu herói ataca de graça um inimigo que sai do alcance dele (ataque de oportunidade).
+- Cada inimigo, no turno dele, anda **ou** ataca. Sair de perto não dá golpe de graça a ninguém.
 - Se seus PV chegarem a 0, é derrota.
 - A partida ainda **não é salva**: fechar ou recarregar a página começa outra.
 
@@ -27,7 +28,7 @@ Desça pelas escadas até o fim do 3º andar e saia vivo. Esqueletos e zumbis fi
 | Q, E, Z, C | Andar nas diagonais (cima-esquerda, cima-direita, baixo-esquerda, baixo-direita) |
 | Espaço | Esperar 1 turno |
 | F | Fôlego |
-| R | Ligar ou desligar as reações |
+| X ou J | Atacar |
 
 O clique do mouse no mapa funciona como o toque do celular.
 
@@ -36,7 +37,7 @@ O clique do mouse no mapa funciona como o toque do celular.
 - **Tocar num inimigo vizinho:** ataca.
 - **Tocar no seu herói:** espera 1 turno.
 
-Os botões da tela fazem o resto: Fôlego, Reações, idioma (English/Português), Novo jogo (pede confirmação se houver partida em andamento) e Créditos.
+Os botões da tela fazem o resto: Atacar, Fôlego, idioma (English/Português), Novo jogo (pede confirmação se houver partida em andamento) e Créditos.
 
 ## Instalar no celular
 O jogo é um PWA (um site que funciona como aplicativo): ganha um ícone na tela inicial, abre sem a barra do navegador e funciona sem internet. Não precisa de loja de aplicativos.

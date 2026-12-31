@@ -10,8 +10,8 @@ import type { Creature, Pos } from '../rules/types';
 export type LogEntry = {
   key: string;
   params?: Record<string, string | number>;
-  /** Ids de quem atacou e de quem foi atacado, para a tela animar o erro. */
-  at?: { attacker: string; target: string };
+  /** Quem atacou, quem foi atacado e o dano, para a tela animar o golpe. */
+  at?: { attacker: string; target?: string; damage?: number };
 };
 
 export type GameState = {
@@ -27,7 +27,8 @@ export type GameState = {
   /** Usos de Retomar o Fôlego que restam. */
   secondWindUses: number;
   bonusUsed: boolean;
-  reactionsOn: boolean;
+  /** Para onde o herói está virado (passo de 1 quadrado). */
+  facing: Pos;
 };
 
 export const FLOORS = 3;
@@ -63,7 +64,7 @@ export function newGame(seed: number): GameState {
     status: 'playing',
     secondWindUses: SECOND_WIND_USES,
     bonusUsed: false,
-    reactionsOn: true,
+    facing: { x: 0, y: 1 },
   };
 }
 
@@ -97,20 +98,22 @@ export function attack(state: GameState, attacker: Creature, target: Creature): 
   attacker.sapped = false;
   const names = { attacker: attacker.kind, target: target.kind };
   const rolls = { roll: result.roll, total: result.roll + attacker.attack.bonus };
+  const at: NonNullable<LogEntry['at']> = { attacker: attacker.id, target: target.id };
   if (!result.hit) {
-    const at = { attacker: attacker.id, target: target.id };
     state.log.push({ key: 'log.miss', params: { ...names, ...rolls }, at });
     return;
   }
 
   const key = result.crit ? 'log.crit' : 'log.hit';
-  state.log.push({ key, params: { ...names, ...rolls, damage: result.damage } });
+  state.log.push({ key, params: { ...names, ...rolls, damage: result.damage }, at });
   const { type } = attacker.attack;
   if (target.vulnerabilities.includes(type)) {
     state.log.push({ key: 'log.vulnerable', params: { target: target.kind } });
   }
 
+  const before = target.hp;
   const { fortitude } = applyDamage(state.rng, target, result.damage, type, result.crit);
+  at.damage = before - target.hp;
   if (fortitude) state.log.push({ key: 'log.fortitude', params: { target: target.kind } });
   if (target.hp > 0) {
     if (attacker.attack.sap) {
@@ -122,21 +125,4 @@ export function attack(state: GameState, attacker: Creature, target: Creature): 
 
   state.log.push({ key: 'log.death', params: { target: target.kind } });
   state.monsters = state.monsters.filter((m) => m !== target);
-}
-
-/**
- * Move a criatura 1 quadrado (o destino já validado). Cada inimigo que perde o
- * alcance ataca antes, se ainda tiver a reação; quem cai não sai do lugar.
- */
-export function moveCreature(state: GameState, mover: Creature, to: Pos): void {
-  const enemies = mover === state.hero ? state.monsters : state.reactionsOn ? [state.hero] : [];
-  for (const enemy of [...enemies]) {
-    if (mover.hp <= 0) return;
-    if (enemy.hp <= 0 || enemy.reactionUsed) continue;
-    if (!inReach(state.floor, enemy.pos, mover.pos) || inReach(state.floor, enemy.pos, to)) continue;
-    enemy.reactionUsed = true;
-    state.log.push({ key: 'log.opportunity', params: { attacker: enemy.kind, target: mover.kind } });
-    attack(state, enemy, mover);
-  }
-  if (mover.hp > 0) mover.pos = { ...to };
 }

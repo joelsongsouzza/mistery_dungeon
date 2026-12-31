@@ -80,7 +80,6 @@ describe('criaturas', () => {
       vulnerabilities: [],
       undeadFortitude: false,
       movement: 0,
-      reactionUsed: false,
       alerted: false,
     });
   });

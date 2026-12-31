@@ -26,7 +26,7 @@ const scene = new CryptScene({
 
 function render(): void {
   const say = (key: Key, params?: Record<string, string | number>) => t(lang, key, params);
-  const { hero, status, floorNumber, turn, secondWindUses, reactionsOn } = state;
+  const { hero, status, floorNumber, turn, secondWindUses } = state;
 
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
   el('hp').textContent = say('hud.hp', { hp: hero.hp, max: hero.maxHp });
@@ -44,8 +44,8 @@ function render(): void {
 
   button('secondWind').textContent = say('button.secondWind', { uses: secondWindUses });
   button('secondWind').disabled = !canSecondWind(state);
-  button('reactions').textContent = say(reactionsOn ? 'button.reactionsOn' : 'button.reactionsOff');
-  button('reactions').disabled = status !== 'playing';
+  button('attack').textContent = say('button.attack');
+  button('attack').disabled = status !== 'playing';
   button('language').textContent = say('button.language');
   button('newGame').textContent = say('button.newGame');
   button('openCredits').textContent = say('button.credits');
@@ -72,7 +72,7 @@ function restart(): void {
 const dispatch = (action: Action) => scene.dispatch(action);
 
 button('secondWind').onclick = () => dispatch({ type: 'secondWind' });
-button('reactions').onclick = () => dispatch({ type: 'toggleReactions' });
+button('attack').onclick = () => dispatch({ type: 'attack' });
 button('language').onclick = () => {
   lang = lang === 'pt' ? 'en' : 'pt';
   render();

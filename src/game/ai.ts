@@ -1,28 +1,21 @@
 import { distance, lineOfSight, nextStep } from '../dungeon/grid';
-import { d20 } from '../rules/dice';
 import type { Creature } from '../rules/types';
-import { attack, type GameState, inReach, moveCreature } from './state';
+import { attack, type GameState, inReach } from './state';
 
 const SIGHT = 8;
 /** Deslocamento que um passo de 1 quadrado exige e gasta. */
 const STEP_COST = 30;
 
-/**
- * Na primeira vez que o monstro vê o herói, rola a iniciativa dos dois.
- * Devolve se o monstro já pode agir neste turno.
- */
+/** Se o monstro sabe do herói; na primeira vez que o vê, avisa no registro. */
 function ready(state: GameState, monster: Creature): boolean {
-  const { floor, hero, rng } = state;
+  const { floor, hero } = state;
   if (monster.alerted) return true;
   if (distance(monster.pos, hero.pos) > SIGHT || !lineOfSight(floor, monster.pos, hero.pos)) {
     return false;
   }
   monster.alerted = true;
-  const heroTotal = d20(rng) + hero.initiativeBonus;
-  const monsterTotal = d20(rng) + monster.initiativeBonus;
-  state.log.push({ key: 'log.spotted', params: { monster: monster.kind, monsterTotal, heroTotal } });
-  // Empate fica com o herói.
-  return monsterTotal > heroTotal;
+  state.log.push({ key: 'log.spotted', params: { monster: monster.kind } });
+  return true;
 }
 
 /** Ataca se o herói está ao alcance; senão anda na direção dele. */
@@ -35,7 +28,7 @@ function takeTurn(state: GameState, monster: Creature): void {
     const step = nextStep(state.floor, monster.pos, state.hero.pos, occupied);
     if (step) {
       monster.movement -= STEP_COST;
-      moveCreature(state, monster, step);
+      monster.pos = { ...step };
     }
   }
   // A sobra passa para o turno seguinte (zumbi anda 2 de cada 3), sem acumular além de um passo.

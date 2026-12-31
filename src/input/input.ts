@@ -20,7 +20,8 @@ const KEYS = new Map<string, Action>([
   ['c', step(1, 1)],
   [' ', { type: 'wait' }],
   ['f', { type: 'secondWind' }],
-  ['r', { type: 'toggleReactions' }],
+  ['x', { type: 'attack' }],
+  ['j', { type: 'attack' }],
 ]);
 
 /** Ação da tecla (`KeyboardEvent.key`), ou `null` se a tecla não é do jogo. */

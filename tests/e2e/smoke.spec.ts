@@ -77,7 +77,7 @@ for (const [name, size] of Object.entries(SIZES)) {
       await expect(page.locator('#credits')).toContainText('System Reference Document 5.2.1');
       await expect(page.locator('#credits')).toContainText('unofficial Fan Content');
       // Com os créditos abertos, o teclado não joga.
-      await page.keyboard.press('r');
+      await page.keyboard.press('x');
       await expect(page.locator('#log li')).toHaveCount(0);
       await page.screenshot({ path: `test-results/credits-${name}.png` });
       await page.getByRole('button', { name: 'Fechar' }).click();
@@ -115,8 +115,10 @@ test.describe('toque', () => {
     await page.touchscreen.tap(map.x + map.width / 2, map.y + map.height / 2);
     await page.waitForTimeout(300);
     expect(await turn(page)).toBe('1');
-    await page.getByRole('button', { name: 'Reactions: on' }).tap();
-    await expect(page.getByRole('button', { name: 'Reactions: off' })).toBeVisible();
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: 'Attack' }).tap();
+    await page.waitForTimeout(300);
+    expect(await turn(page)).toBe('2');
   });
 });
 

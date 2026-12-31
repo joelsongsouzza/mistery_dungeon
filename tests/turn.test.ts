@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Floor } from '../src/dungeon/types';
 import { createHero } from '../src/data/srd/hero';
 import { createMonster } from '../src/data/srd/monsters';
-import { attack, type GameState, moveCreature, newGame, spawnMonsters } from '../src/game/state';
+import { attack, type GameState, newGame, spawnMonsters } from '../src/game/state';
 import { act } from '../src/game/turn';
 import { createRng, type Rng } from '../src/rules/rng';
 import type { Creature, Pos } from '../src/rules/types';
@@ -41,7 +41,7 @@ function setup(lines: string[], monsters: Creature[] = [], rng: Rng = scripted()
     status: 'playing',
     secondWindUses: 2,
     bonusUsed: false,
-    reactionsOn: true,
+    facing: { x: 0, y: 1 },
   };
 }
 
@@ -81,16 +81,74 @@ describe('jogada inválida', () => {
 });
 
 describe('ataque', () => {
-  it('andar contra um monstro adjacente vira ataque', () => {
+  it('andar contra um monstro só vira o herói para ele, sem gastar turno', () => {
+    const state = setup(corridor, [monster('skeleton', 2)]);
+    act(state, { type: 'move', dir: east });
+    expect(state.turn).toBe(0);
+    expect(state.hero.pos).toEqual({ x: 1, y: 1 });
+    expect(state.facing).toEqual(east);
+    expect(state.log).toEqual([]);
+  });
+
+  it('atacar sem alvo golpeia quem está na frente', () => {
+    const state = setup(room, [monster('skeleton', 1, 2), monster('skeleton', 2, 1)], scripted(1, 1, 1));
+    state.facing = east;
+    act(state, { type: 'attack' });
+    expect(state.log[0]!.at).toMatchObject({ attacker: 'hero', target: 'skeleton-2-1' });
+    expect(state.facing).toEqual(east);
+  });
+
+  it('atacar sem ninguém na frente vira para o inimigo vizinho', () => {
+    const state = setup(corridor, [monster('skeleton', 2)], scripted(1, 1));
+    state.facing = { x: 0, y: -1 };
+    act(state, { type: 'attack' });
+    expect(state.facing).toEqual(east);
+    expect(state.log[0]!.at).toMatchObject({ target: 'skeleton-2-1' });
+  });
+
+  it('atacar sem inimigo por perto golpeia o ar e gasta o turno', () => {
+    const state = setup(corridor);
+    state.facing = east;
+    act(state, { type: 'attack' });
+    expect(state.turn).toBe(1);
+    expect(state.log).toEqual([{ key: 'log.whiff', params: { attacker: 'hero' }, at: { attacker: 'hero' } }]);
+  });
+
+  it('andar vira o herói, mesmo contra a parede', () => {
+    const state = setup(corridor);
+    act(state, { type: 'move', dir: { x: 0, y: -1 } });
+    expect(state.facing).toEqual({ x: 0, y: -1 });
+    expect(state.turn).toBe(0);
+    act(state, { type: 'move', dir: east });
+    expect(state.facing).toEqual(east);
+  });
+
+  it('sair de perto de um inimigo não dá golpe a ele: o turno dele é seguir', () => {
+    const skeleton = monster('skeleton', 3);
+    const state = setup(corridor, [skeleton]);
+    state.hero.pos = { x: 4, y: 1 };
+    act(state, { type: 'move', dir: east });
+    expect(state.log).toEqual([]);
+    expect(skeleton.pos).toEqual({ x: 4, y: 1 });
+  });
+
+  it('acerto registra o dano na entrada, para o efeito na tela', () => {
+    const state = setup(corridor, [monster('skeleton', 2)], scripted(10, 4, 1, 1));
+    act(state, { type: 'attack', targetId: 'skeleton-2-1' });
+    expect(state.log[0]!.at).toEqual({ attacker: 'hero', target: 'skeleton-2-1', damage: 7 });
+  });
+
+  it('atacar um monstro vizinho', () => {
     // herói: d20 10, dano 4; esqueleto (com desvantagem): d20 1 e 1
     const state = setup(corridor, [monster('skeleton', 2)], scripted(10, 4, 1, 1));
-    act(state, { type: 'move', dir: east });
+    act(state, { type: 'attack', targetId: 'skeleton-2-1' });
     expect(state.turn).toBe(1);
     expect(state.hero.pos).toEqual({ x: 1, y: 1 });
     expect(state.monsters[0]!.hp).toBe(13 - 7);
     expect(state.log[0]).toEqual({
       key: 'log.hit',
       params: { attacker: 'hero', target: 'skeleton', roll: 10, total: 15, damage: 7 },
+      at: { attacker: 'hero', target: 'skeleton-2-1', damage: 7 },
     });
     expect(keys(state)).toEqual(['log.hit', 'log.sap', 'log.miss']);
   });
@@ -157,55 +215,6 @@ describe('deslocamento', () => {
   });
 });
 
-describe('reação', () => {
-  it('sair do lado de um esqueleto gera 1 ataque dele', () => {
-    const state = setup(corridor, [monster('skeleton', 3)], scripted(1));
-    state.hero.pos = { x: 4, y: 1 };
-    act(state, { type: 'move', dir: east });
-    expect(keys(state)).toEqual(['log.opportunity', 'log.miss']);
-    expect(state.hero.pos).toEqual({ x: 5, y: 1 });
-    // o esqueleto gasta o turno alcançando o herói
-    expect(state.monsters[0]!.pos).toEqual({ x: 4, y: 1 });
-  });
-
-  it('a reação volta no turno seguinte', () => {
-    const state = setup(corridor, [monster('skeleton', 3)], scripted(1, 1));
-    state.hero.pos = { x: 4, y: 1 };
-    act(state, { type: 'move', dir: east });
-    act(state, { type: 'move', dir: east });
-    expect(keys(state).filter((k) => k === 'log.opportunity')).toHaveLength(2);
-  });
-
-  it('o ataque de oportunidade que derruba o herói impede o passo', () => {
-    const state = setup(corridor, [monster('skeleton', 3)], scripted(15, 6));
-    state.hero.pos = { x: 4, y: 1 };
-    state.hero.hp = 1;
-    act(state, { type: 'move', dir: east });
-    expect(state.hero.pos).toEqual({ x: 4, y: 1 });
-  });
-
-  it('o herói ataca quem foge do alcance, 1 vez por turno', () => {
-    const [first, second] = [monster('skeleton', 2, 1), monster('skeleton', 2, 2)];
-    const state = setup(room, [first, second], scripted(1));
-    moveCreature(state, first, { x: 3, y: 1 });
-    moveCreature(state, second, { x: 3, y: 2 });
-    expect(keys(state)).toEqual(['log.opportunity', 'log.miss']);
-    expect(first.pos).toEqual({ x: 3, y: 1 });
-  });
-
-  it('com as reações desligadas o herói não ataca quem foge', () => {
-    const skeleton = monster('skeleton', 2);
-    const state = setup(corridor, [skeleton]);
-    act(state, { type: 'toggleReactions' });
-    expect(state.reactionsOn).toBe(false);
-    expect(state.turn).toBe(0);
-    moveCreature(state, skeleton, { x: 3, y: 1 });
-    expect(keys(state)).toEqual(['log.reactionsOff']);
-    act(state, { type: 'toggleReactions' });
-    expect(keys(state).at(-1)).toBe('log.reactionsOn');
-  });
-});
-
 describe('maestria Sap da espada longa', () => {
   it('quem é acertado ataca com desvantagem (vale o menor d20)', () => {
     // herói acerta (d20 10, dano 1); esqueleto rola 19 e 2: vale o 2
@@ -232,15 +241,6 @@ describe('maestria Sap da espada longa', () => {
     attack(state, skeleton, state.hero); // desvantagem: 2 dados
     attack(state, skeleton, state.hero); // normal: 1 dado
     expect(keys(state).filter((k) => k === 'log.miss')).toHaveLength(2);
-  });
-
-  it('vale para o ataque de oportunidade', () => {
-    const skeleton = monster('skeleton', 3);
-    const state = setup(corridor, [skeleton], scripted(10, 1, 19, 2));
-    state.hero.pos = { x: 4, y: 1 };
-    attack(state, state.hero, skeleton);
-    moveCreature(state, state.hero, { x: 5, y: 1 });
-    expect(keys(state)).toEqual(['log.hit', 'log.sap', 'log.opportunity', 'log.miss']);
   });
 
   it('vence no começo do próximo turno do herói', () => {
@@ -299,29 +299,17 @@ describe('Retomar o Fôlego com PV cheio', () => {
   });
 });
 
-describe('percepção e iniciativa', () => {
-  it('monstro que vence a iniciativa age na hora', () => {
-    // herói d20 1, esqueleto d20 20, ataque 15, dano 4
-    const state = setup(corridor, [monster('skeleton', 2, 1, false)], scripted(1, 20, 15, 4));
+describe('percepção', () => {
+  it('monstro que avista o herói age uma vez só, depois do turno dele', () => {
+    const state = setup(corridor, [monster('skeleton', 2, 1, false)], scripted(15, 4));
     act(state, { type: 'wait' });
+    expect(keys(state)).toEqual(['log.spotted', 'log.hit']);
+    expect(state.log[0]).toEqual({ key: 'log.spotted', params: { monster: 'skeleton' } });
     expect(state.hero.hp).toBe(12 - 7);
-    expect(state.log[0]).toEqual({
-      key: 'log.spotted',
-      params: { monster: 'skeleton', monsterTotal: 23, heroTotal: 3 },
-    });
-  });
-
-  it('monstro que perde (ou empata) a iniciativa espera o herói', () => {
-    // herói 11 + 2 = 13, esqueleto 10 + 3 = 13
-    const state = setup(corridor, [monster('skeleton', 2, 1, false)], scripted(11, 10, 1));
-    act(state, { type: 'wait' });
-    expect(keys(state)).toEqual(['log.spotted']);
-    act(state, { type: 'wait' });
-    expect(keys(state)).toEqual(['log.spotted', 'log.miss']);
   });
 
   it('percebe a 8 quadrados, não a 9 nem através de parede', () => {
-    const near = setup(corridor, [monster('skeleton', 9, 1, false)], scripted(20, 1));
+    const near = setup(corridor, [monster('skeleton', 9, 1, false)]);
     act(near, { type: 'wait' });
     expect(near.monsters[0]!.alerted).toBe(true);
 
@@ -356,7 +344,6 @@ describe('newGame', () => {
         status: 'playing',
         secondWindUses: 2,
         bonusUsed: false,
-        reactionsOn: true,
         log: [],
       });
     }

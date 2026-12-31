@@ -90,14 +90,21 @@ A aparência é montada em **camadas** (corpo, cabelo, armadura, arma, escudo), 
 
 Cada passo ou ação sua é um turno; depois os inimigos agem. Não há tela separada de combate.
 
+O combate segue o **Pokémon Mystery Dungeon**:
+
+- O botão **Atacar** golpeia para onde o herói está virado; se não houver ninguém ali, ele vira para um inimigo vizinho. Sem vizinho, golpeia o ar e gasta o turno.
+- Andar contra um inimigo não ataca: só vira o herói para ele.
+- Cada inimigo, no turno dele, **anda ou ataca**, nunca os dois.
+- Todo golpe tem animação; quem é acertado pisca, treme e mostra o dano.
+
 Tradução das regras de D&D para esse ritmo ✅:
 
 | Regra do D&D | No jogo |
 |---|---|
 | Movimento e ação | Por turno, você **anda 1 quadrado ou faz 1 ação** |
 | Ação bônus | Uma por turno, **de graça**, junto do passo ou da ação |
-| Reação (ex.: ataque de oportunidade) | Automática, com opção de ligar e desligar |
-| Iniciativa | Rola ao avistar o inimigo; só decide quem age primeiro |
+| Reação e ataque de oportunidade | **Não existem**, como no Pokémon Mystery Dungeon |
+| Iniciativa | **Não existe**: você age e depois cada inimigo age uma vez |
 | Deslocamento | Quem é mais rápido ganha um passo extra de tempos em tempos |
 | Duração em rodadas | 1 turno do jogo = 1 rodada |
 | Testes, ataques, dano | Rolados normalmente, com registro na tela |

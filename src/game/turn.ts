@@ -2,40 +2,57 @@ import { canStep } from '../dungeon/grid';
 import { roll } from '../rules/dice';
 import type { Pos } from '../rules/types';
 import { monstersAct } from './ai';
-import { attack, type GameState, inReach, moveCreature, takeStairs } from './state';
+import { attack, type GameState, inReach, takeStairs } from './state';
 
 export type Action =
   | { type: 'move'; dir: Pos }
-  | { type: 'attack'; targetId: string }
+  /** Sem `targetId`: golpeia para onde o herói está virado. */
+  | { type: 'attack'; targetId?: string }
   | { type: 'wait' }
-  | { type: 'secondWind' }
-  | { type: 'toggleReactions' };
+  | { type: 'secondWind' };
 
-/** O que o herói faz no turno, ou `null` se a jogada é inválida. */
+/** Vira o herói na direção de `to` (um quadrado vizinho). */
+function face(state: GameState, to: Pos): void {
+  const { pos } = state.hero;
+  state.facing = { x: Math.sign(to.x - pos.x), y: Math.sign(to.y - pos.y) };
+}
+
+/** O que o herói faz no turno, ou `null` se a jogada não gasta turno. */
 function heroTurn(
   state: GameState,
   action: Extract<Action, { type: 'move' | 'attack' | 'wait' }>,
 ): (() => void) | null {
-  const { floor, hero, monsters } = state;
+  const { floor, hero, monsters, facing } = state;
   if (action.type === 'wait') return () => {};
 
   if (action.type === 'attack') {
-    const target = monsters.find((m) => m.id === action.targetId);
-    if (!target || !inReach(floor, hero.pos, target.pos)) return null;
-    return () => attack(state, hero, target);
+    const reachable = monsters.filter((m) => inReach(floor, hero.pos, m.pos));
+    const front = reachable.find(
+      (m) => m.pos.x === hero.pos.x + facing.x && m.pos.y === hero.pos.y + facing.y,
+    );
+    const target = action.targetId
+      ? reachable.find((m) => m.id === action.targetId)
+      : (front ?? reachable[0]);
+    if (target) {
+      face(state, target.pos);
+      return () => attack(state, hero, target);
+    }
+    if (action.targetId) return null;
+    return () => {
+      state.log.push({ key: 'log.whiff', params: { attacker: hero.kind }, at: { attacker: hero.id } });
+    };
   }
 
-  const to = { x: hero.pos.x + action.dir.x, y: hero.pos.y + action.dir.y };
-  const target = monsters.find((m) => m.pos.x === to.x && m.pos.y === to.y);
-  // Andar contra um monstro vira ataque.
-  if (target) return heroTurn(state, { type: 'attack', targetId: target.id });
-  if (!canStep(floor, hero.pos, action.dir)) return null;
+  const { dir } = action;
+  if (Math.abs(dir.x) > 1 || Math.abs(dir.y) > 1) return null;
+  const to = { x: hero.pos.x + dir.x, y: hero.pos.y + dir.y };
+  face(state, to);
+  // Como no Mystery Dungeon, andar contra um monstro não ataca: só vira para ele.
+  if (monsters.some((m) => m.pos.x === to.x && m.pos.y === to.y)) return null;
+  if (!canStep(floor, hero.pos, dir)) return null;
   return () => {
-    moveCreature(state, hero, to);
-    // Um ataque de oportunidade pode ter impedido o passo.
-    if (hero.pos.x === floor.stairs.x && hero.pos.y === floor.stairs.y && hero.hp > 0) {
-      takeStairs(state);
-    }
+    hero.pos = to;
+    if (to.x === floor.stairs.x && to.y === floor.stairs.y) takeStairs(state);
   };
 }
 
@@ -56,17 +73,13 @@ function secondWind(state: GameState): void {
 export function act(state: GameState, action: Action): void {
   if (state.status !== 'playing') return;
 
-  if (action.type === 'toggleReactions') {
-    state.reactionsOn = !state.reactionsOn;
-    state.log.push({ key: state.reactionsOn ? 'log.reactionsOn' : 'log.reactionsOff' });
-  } else if (action.type === 'secondWind') {
+  if (action.type === 'secondWind') {
     secondWind(state);
   } else {
     const perform = heroTurn(state, action);
     if (!perform) return;
     state.turn++;
     state.bonusUsed = false;
-    for (const creature of [state.hero, ...state.monsters]) creature.reactionUsed = false;
     // Sap dura até o começo do próximo turno de quem acertou (só o herói tem a maestria).
     for (const monster of state.monsters) monster.sapped = false;
     const { floor } = state;

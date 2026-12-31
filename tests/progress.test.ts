@@ -86,18 +86,6 @@ describe('derrota', () => {
     expect(state.status).toBe('lost');
     expect(state.log.at(-1)).toEqual({ key: 'log.lost' });
   });
-
-  it('ataque de oportunidade fatal ao pisar na escada não desce nem vence', () => {
-    const state = doomed();
-    state.floorNumber = 3;
-    state.hero.pos = { x: 3, y: 1 };
-    state.monsters[0]!.pos = { x: 4, y: 1 };
-    state.floor.tiles[1] = ['wall', 'floor', 'floor', 'floor', 'floor'];
-    state.floor.stairs = { x: 2, y: 1 };
-    act(state, { type: 'move', dir: { x: -1, y: 0 } });
-    expect(state.status).toBe('lost');
-    expect(state.hero.pos).toEqual({ x: 3, y: 1 });
-  });
 });
 
 describe('fim de jogo', () => {
@@ -105,7 +93,7 @@ describe('fim de jogo', () => {
     east,
     { type: 'wait' },
     { type: 'secondWind' },
-    { type: 'toggleReactions' },
+    { type: 'attack' },
   ];
 
   it.each([
