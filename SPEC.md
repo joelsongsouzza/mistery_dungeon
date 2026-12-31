@@ -90,7 +90,7 @@ A aparência é montada em **camadas** (corpo, cabelo, armadura, arma, escudo), 
 
 Cada passo ou ação sua é um turno; depois os inimigos agem. Não há tela separada de combate.
 
-💡 Como traduzir as regras de D&D para esse ritmo (falta aprovar):
+Tradução das regras de D&D para esse ritmo ✅:
 
 | Regra do D&D | No jogo |
 |---|---|
@@ -124,7 +124,7 @@ Masmorras que mudam de forma estão engolindo pessoas em Forgotten Realms. Você
 - Companheiros agem sozinhos, com ordens simples (atacar, seguir, esperar), e você pode assumir o controle.
 - **Permadeath:** aliado que morre não volta.
 - "Morrer" segue o D&D: a 0 de vida o aliado fica caído e faz testes contra a morte. Dá tempo de salvar com cura; com 3 falhas, morre de vez.
-- ❓ Magias de ressurreição (ex.: Revivificar) podem desfazer a morte?
+- **Ressurreição:** Revivificar funciona como no D&D: só até 1 minuto depois da morte (10 turnos) e gastando um diamante de 300 peças de ouro ou mais.
 
 ## 7.1 Fome e itens ✅
 
@@ -145,7 +145,7 @@ Exemplos: cripta antiga (esqueletos, zumbis, carniçais), caverna de goblins (go
 - Níveis 1 a 3.
 - 1 vila, 1 cenário (cripta), 3 andares e 1 chefe.
 - Recrutamento de 2 ou 3 companheiros.
-- Progresso salvo no próprio navegador.
+- Progresso salvo no próprio navegador, com **exportar e importar arquivo** para passar entre celular e computador.
 
 Depois, em etapas: todas as classes, pacotes de conteúdo, novos cenários e história. O jogo já nasce preparado para receber pacotes.
 
@@ -155,11 +155,15 @@ Usar uma coleção de pixel art livre em camadas, como a **LPC** (*Liberated Pix
 
 ## 10. Tecnologia ❓
 
-Será decidida depois que as regras do jogo estiverem fechadas.
+| Opção | O que é | Prós | Contras |
+|---|---|---|---|
+| **A. TypeScript + Phaser** (💡) | TypeScript é o JavaScript (linguagem dos navegadores) com verificação de erros; Phaser é um motor (kit pronto) de jogos 2D para navegador | Leve no celular, fácil de testar as regras, tudo é texto que a IA edita bem | Telas como inventário e ficha precisam ser montadas |
+| B. Godot | Programa completo para criar jogos, com editor visual, que exporta para navegador | Editor visual para mapas e animações | Jogo mais pesado para carregar; você precisaria instalar o programa para mexer no visual |
+| C. TypeScript sem motor (só a página web) | Desenhar tudo por conta própria | Controle total | Reinventa animação, câmera e toque |
+
+💡 Junto da opção A: publicar de graça na Netlify ou Vercel (serviços de hospedagem) e fazer o jogo **instalável no celular** (PWA, um site que funciona como aplicativo).
 
 ## 11. Perguntas em aberto ❓
 
-1. A tradução das regras no combate (seção 5) está boa?
-2. Magias de ressurreição desfazem o permadeath?
-3. O progresso precisa sincronizar sozinho entre celular e computador, ou basta exportar e importar um arquivo?
-4. Detalhes da história: região inicial, vilão e capítulos (seção 6.1).
+1. Qual tecnologia (seção 10)?
+2. Detalhes da história: região inicial, vilão e capítulos (seção 6.1).
