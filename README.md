@@ -1,14 +1,15 @@
 # Mistery Dungeon (nome provisório)
 
-Jogo de navegador no estilo *mystery dungeon*, com regras de D&D 5.5e baseadas no conteúdo livre (SRD 5.2.1).
+Jogo de navegador (celular e computador) no estilo *mystery dungeon*, em pixel art, com regras de D&D 5.5e. Projeto pessoal, gratuito e não oficial.
 
 **Status:** em planejamento. Ainda não há nada para jogar.
 
 ## A ideia
-- Crie seu herói: espécie, classe, antecedente e atributos.
-- Explore masmorras geradas aleatoriamente, com monstros que combinam com cada cenário.
-- Resgate e recrute personagens para sua equipe.
-- Avance em uma história.
+- Crie seu herói: classe, antecedente, espécie, atributos e aparência.
+- Explore masmorras aleatórias, por turnos, num mundo de D&D de tom heroico e sombrio.
+- Resgate e recrute aliados. Cuidado: se morrerem, é de vez.
+- Adicione seu próprio conteúdo (homebrew, Unearthed Arcana etc.).
+- Português e inglês.
 
 ## Documentos
 - [SPEC.md](SPEC.md): como o jogo funciona, o que está decidido e o que falta decidir.
