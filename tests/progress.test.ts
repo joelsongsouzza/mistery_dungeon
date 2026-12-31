@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createMonster } from '../src/data/srd/monsters';
+import { distance, lineOfSight } from '../src/dungeon/grid';
 import type { Floor } from '../src/dungeon/types';
 import { type GameState, newGame } from '../src/game/state';
 import { type Action, act } from '../src/game/turn';
+import { createRng } from '../src/rules/rng';
 
 const east: Action = { type: 'move', dir: { x: 1, y: 0 } };
 
@@ -49,10 +51,23 @@ describe('escada', () => {
     expect(state.hero.pos).toEqual(state.floor.start);
     expect(state.monsters).toHaveLength(5);
     expect(state.monsters.every((m) => m.id.includes('-2-'))).toBe(true);
-    // os monstros novos não agem no turno da descida
-    expect(state.monsters.every((m) => !m.alerted && m.movement === 0)).toBe(true);
     expect(state.turn).toBe(1);
     expect(state.log).toEqual([{ key: 'log.descend', params: { floor: 2 } }]);
+  });
+
+  it('monstro novo que já vê o herói não age no turno da descida', () => {
+    const state = atStairs(1);
+    // com esta semente, um monstro do andar 2 nasce à vista do início
+    state.rng = createRng(21);
+    act(state, east);
+
+    const { floor, hero, monsters } = state;
+    const watching = monsters.filter(
+      (m) => distance(m.pos, hero.pos) <= 8 && lineOfSight(floor, m.pos, hero.pos),
+    );
+    expect(watching.length).toBeGreaterThan(0);
+    expect(monsters.every((m) => !m.alerted && m.movement === 0)).toBe(true);
+    expect(state.log.map((e) => e.key)).toEqual(['log.descend']);
   });
 
   it('no andar 3 vence o jogo', () => {
