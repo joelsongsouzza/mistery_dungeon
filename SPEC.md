@@ -115,7 +115,18 @@ Tradução das regras de D&D para esse ritmo ✅:
 
 Masmorras que mudam de forma estão engolindo pessoas em Forgotten Realms. Você lidera uma companhia de resgate. Isso explica por que cada masmorra é diferente, e por que há gente para resgatar e recrutar.
 
-❓ Ainda falta definir: região inicial, quem está por trás das masmorras e os capítulos.
+💡 Proposta (falta aprovar):
+
+- **Região:** a vila-base é **Phandalin**, um povoado de fronteira na Costa da Espada, perto de Neverwinter.
+- **Vilão (criado por nós):** **o Arquiteto**, um lich (mago morto-vivo) do antigo império mágico de Netheril. Ele quer reerguer sua cidade voadora, e as masmorras são o mecanismo: cada pessoa engolida vira combustível.
+- **Mistério:** as masmorras são montadas com as lembranças dos desaparecidos, por isso mudam de forma.
+
+| Capítulo | Níveis | Cenário | O que acontece |
+|---|---|---|---|
+| 1. A Cripta que Respira (primeira versão) | 1 a 3 | Cripta sob Phandalin | Moradores somem; o chefe carrega um fragmento netherês |
+| 2. A Floresta sem Saída | 4 a 6 | Floresta de Neverwinter | Uma expedição inteira desaparece |
+| 3. As Minas Famintas | 7 a 9 | Montanhas da Espada | Descobre-se quem é o Arquiteto |
+| 4. A Cidade que Quer Voar | 10 ou mais | Ruína voadora de Netheril | Confronto final |
 
 ## 7. Equipe e recrutamento ✅
 
@@ -153,17 +164,13 @@ Depois, em etapas: todas as classes, pacotes de conteúdo, novos cenários e his
 
 Usar uma coleção de pixel art livre em camadas, como a **LPC** (*Liberated Pixel Cup*), que já permite trocar cabelo, armadura e arma. Ressalva: ela anda em 4 direções (o *Pokémon Mystery Dungeon* usa 8) e algumas espécies exigiriam arte extra. Os desenhos do Pokémon não podem ser usados.
 
-## 10. Tecnologia ❓
+## 10. Tecnologia ✅
 
-| Opção | O que é | Prós | Contras |
-|---|---|---|---|
-| **A. TypeScript + Phaser** (💡) | TypeScript é o JavaScript (linguagem dos navegadores) com verificação de erros; Phaser é um motor (kit pronto) de jogos 2D para navegador | Leve no celular, fácil de testar as regras, tudo é texto que a IA edita bem | Telas como inventário e ficha precisam ser montadas |
-| B. Godot | Programa completo para criar jogos, com editor visual, que exporta para navegador | Editor visual para mapas e animações | Jogo mais pesado para carregar; você precisaria instalar o programa para mexer no visual |
-| C. TypeScript sem motor (só a página web) | Desenhar tudo por conta própria | Controle total | Reinventa animação, câmera e toque |
-
-💡 Junto da opção A: publicar de graça na Netlify ou Vercel (serviços de hospedagem) e fazer o jogo **instalável no celular** (PWA, um site que funciona como aplicativo).
+- **TypeScript** (o JavaScript, linguagem dos navegadores, com verificação de erros).
+- **Phaser** (motor, um kit pronto, para jogos 2D no navegador).
+- 💡 Publicar de graça na Netlify ou Vercel (serviços de hospedagem) e deixar o jogo **instalável no celular** (PWA, um site que funciona como aplicativo).
 
 ## 11. Perguntas em aberto ❓
 
-1. Qual tecnologia (seção 10)?
-2. Detalhes da história: região inicial, vilão e capítulos (seção 6.1).
+1. A proposta de história (seção 6.1) está boa?
+2. Publicar na Netlify ou Vercel e deixar instalável no celular (seção 10)?

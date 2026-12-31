@@ -6,6 +6,9 @@ Jogo de navegador no estilo *mystery dungeon* com regras de D&D 5.5e (SRD 5.2.1)
 ## Fase atual
 **Brainstorming.** Não escrever código, instalar dependências nem criar estrutura de projeto até a pessoa responsável aprovar o SPEC.md.
 
+## Tecnologia
+TypeScript com Phaser (ver SPEC.md, seção 10).
+
 ## Como se comunicar
 - Português, informal e amigável ("brother", "meu nobre"), sem exagerar, mantendo o profissionalismo.
 - Termos simples. Todo termo técnico ou sigla vem explicado entre parênteses.
