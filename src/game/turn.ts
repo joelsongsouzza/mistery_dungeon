@@ -2,7 +2,7 @@ import { canStep } from '../dungeon/grid';
 import { roll } from '../rules/dice';
 import type { Pos } from '../rules/types';
 import { monstersAct } from './ai';
-import { attack, type GameState, inReach, moveCreature } from './state';
+import { attack, type GameState, inReach, moveCreature, takeStairs } from './state';
 
 export type Action =
   | { type: 'move'; dir: Pos }
@@ -30,16 +30,22 @@ function heroTurn(
   // Andar contra um monstro vira ataque.
   if (target) return heroTurn(state, { type: 'attack', targetId: target.id });
   if (!canStep(floor, hero.pos, action.dir)) return null;
-  return () => moveCreature(state, hero, to);
+  return () => {
+    moveCreature(state, hero, to);
+    // Um ataque de oportunidade pode ter impedido o passo.
+    if (hero.pos.x === floor.stairs.x && hero.pos.y === floor.stairs.y && hero.hp > 0) {
+      takeStairs(state);
+    }
+  };
 }
 
 /** Ação bônus: não gasta turno. */
 function secondWind(state: GameState): void {
-  if (state.bonusUsed || state.secondWindUses <= 0) return;
+  const { hero } = state;
+  if (state.bonusUsed || state.secondWindUses <= 0 || hero.hp >= hero.maxHp) return;
   state.bonusUsed = true;
   state.secondWindUses--;
 
-  const { hero } = state;
   const rolled = roll(state.rng, 1, 10);
   const healed = Math.min(rolled + 1, hero.maxHp - hero.hp);
   hero.hp += healed;
@@ -48,7 +54,7 @@ function secondWind(state: GameState): void {
 
 /** Aplica a jogada; se ela gasta o turno, os monstros agem em seguida. */
 export function act(state: GameState, action: Action): void {
-  if (state.hero.hp <= 0) return;
+  if (state.status !== 'playing') return;
 
   if (action.type === 'toggleReactions') {
     state.reactionsOn = !state.reactionsOn;
@@ -61,7 +67,13 @@ export function act(state: GameState, action: Action): void {
     state.turn++;
     state.bonusUsed = false;
     for (const creature of [state.hero, ...state.monsters]) creature.reactionUsed = false;
+    const { floor } = state;
     perform();
-    monstersAct(state);
+    // Quem acabou de chegar a um andar novo não é atacado no mesmo turno.
+    if (state.status === 'playing' && state.floor === floor) monstersAct(state);
+    if (state.hero.hp <= 0) {
+      state.status = 'lost';
+      state.log.push({ key: 'log.lost' });
+    }
   }
 }

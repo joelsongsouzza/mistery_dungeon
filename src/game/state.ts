@@ -59,6 +59,22 @@ export function newGame(seed: number): GameState {
   };
 }
 
+const LAST_FLOOR = 3;
+
+/** O herói chegou à escada: desce um andar ou, no último, vence. PV e usos ficam. */
+export function takeStairs(state: GameState): void {
+  if (state.floorNumber === LAST_FLOOR) {
+    state.status = 'won';
+    state.log.push({ key: 'log.won' });
+    return;
+  }
+  state.floorNumber++;
+  state.floor = generateFloor(state.rng);
+  state.hero.pos = { ...state.floor.start };
+  state.monsters = spawnMonsters(state.rng, state.floor, state.floorNumber);
+  state.log.push({ key: 'log.descend', params: { floor: state.floorNumber } });
+}
+
 /** Alcance corpo a corpo: quadrado vizinho (diagonal conta) e à vista. */
 export function inReach(floor: Floor, a: Pos, b: Pos): boolean {
   return distance(a, b) === 1 && lineOfSight(floor, a, b);

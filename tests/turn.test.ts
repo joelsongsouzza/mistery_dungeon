@@ -123,7 +123,7 @@ describe('ataque', () => {
     state.hero.hp = 1;
     act(state, { type: 'wait' });
     expect(state.hero.hp).toBe(0);
-    expect(keys(state)).toEqual(['log.hit', 'log.death']);
+    expect(keys(state)).toEqual(['log.hit', 'log.death', 'log.lost']);
     act(state, { type: 'secondWind' });
     act(state, { type: 'wait' });
     expect(state.hero.hp).toBe(0);
@@ -226,6 +226,16 @@ describe('Retomar o Fôlego', () => {
     act(state, { type: 'secondWind' });
     expect(state.hero.hp).toBe(1);
     expect(state.secondWindUses).toBe(0);
+  });
+});
+
+describe('Retomar o Fôlego com PV cheio', () => {
+  it('é ignorado: não gasta uso nem ação bônus e não registra nada', () => {
+    const state = setup(corridor);
+    act(state, { type: 'secondWind' });
+    expect(state.secondWindUses).toBe(2);
+    expect(state.bonusUsed).toBe(false);
+    expect(state.log).toEqual([]);
   });
 });
 
