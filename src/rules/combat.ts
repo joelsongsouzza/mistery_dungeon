@@ -14,7 +14,7 @@ export type AttackResult = {
 /** Rola o ataque e o dano, sem alterar o alvo. */
 export function resolveAttack(rng: Rng, attacker: Creature, target: Creature): AttackResult {
   const { bonus, dice, mod } = attacker.attack;
-  const natural = d20(rng);
+  const natural = d20(rng, attacker.sapped ? 'dis' : 'normal');
   const crit = natural === 20;
   const hit = crit || (natural !== 1 && natural + bonus >= target.ac);
   if (!hit) return { roll: natural, hit, crit, damage: 0 };

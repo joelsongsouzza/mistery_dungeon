@@ -26,6 +26,7 @@ export function createHero(pos: Pos): Creature {
       dice: [1, 8],
       mod: modifier(abilities.str),
       type: 'slashing',
+      sap: true,
     },
     vulnerabilities: [],
     undeadFortitude: false,

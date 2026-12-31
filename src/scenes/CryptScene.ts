@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import type { GameState } from '../game/state';
 import { act, type Action } from '../game/turn';
-import { tapToAction } from '../input/input';
+import { mapZoom, tapToAction } from '../input/input';
 import type { Creature, Pos } from '../rules/types';
 import { paint, type SpriteName, SPRITES } from './sprites';
 
@@ -15,6 +15,8 @@ export type CryptHost = {
   state(): GameState;
   /** Chamado depois de cada ação, para atualizar os textos na tela. */
   changed(): void;
+  /** "errou", no idioma da tela. */
+  missText(): string;
 };
 
 /** Só desenha o estado e transforma toque/clique em `Action`. */
@@ -22,6 +24,7 @@ export class CryptScene extends Phaser.Scene {
   private host: CryptHost;
   private tiles: Phaser.GameObjects.Image[] = [];
   private actors = new Map<string, Phaser.GameObjects.Image>();
+  private missLabels: Phaser.GameObjects.Text[] = [];
   /** Enquanto houver animação, a entrada é descartada. */
   private busy = false;
 
@@ -57,17 +60,24 @@ export class CryptScene extends Phaser.Scene {
     const state = this.host.state();
     const { floor } = state;
     const before = new Map([state.hero, ...state.monsters].map((c) => [c.id, c.hp]));
+    const creatures = new Map([state.hero, ...state.monsters].map((c) => [c.id, c]));
+    const logged = state.log.length;
     act(state, action);
     this.host.changed();
     if (state.floor !== floor) this.rebuild();
-    else this.animate(before);
+    else {
+      // O registro só cresce: o que passou de `logged` é deste turno.
+      const missed = state.log.slice(logged).flatMap((e) => (e.at ? [creatures.get(e.at.target)!] : []));
+      this.animate(before, missed);
+    }
   }
 
   /** Redesenha tudo: mapa novo (outro andar ou outro jogo). */
   rebuild(): void {
     this.tweens.killAll();
     this.busy = false;
-    for (const image of [...this.tiles, ...this.actors.values()]) image.destroy();
+    for (const object of [...this.tiles, ...this.actors.values(), ...this.missLabels]) object.destroy();
+    this.missLabels = [];
     this.actors.clear();
 
     const state = this.host.state();
@@ -96,11 +106,40 @@ export class CryptScene extends Phaser.Scene {
     this.actors.set(creature.id, image);
   }
 
-  /** Desliza quem andou, pisca quem levou dano e apaga quem caiu. */
-  private animate(before: Map<string, number>): void {
+  /** "errou" que sobe e some sobre o alvo. */
+  private missTween(target: Creature): Phaser.Types.Tweens.TweenBuilderConfig {
+    const { x, y } = centre(target.pos);
+    const label = this.add
+      .text(x, y - TILE / 4, this.host.missText(), {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '8px',
+        fontStyle: 'bold',
+        color: '#ece6d0',
+        stroke: '#14101c',
+        strokeThickness: 2,
+        // Desenhado já no tamanho ampliado, para não borrar.
+        resolution: this.cameras.main.zoom,
+      })
+      .setOrigin(0.5)
+      .setDepth(1);
+    this.missLabels.push(label);
+    return {
+      targets: label,
+      y: y - TILE,
+      alpha: { from: 1, to: 0.2 },
+      duration: STEP_MS * 2,
+      onComplete: () => {
+        label.destroy();
+        this.missLabels = this.missLabels.filter((l) => l !== label);
+      },
+    };
+  }
+
+  /** Desliza quem andou, pisca quem levou dano, apaga quem caiu e mostra quem errou. */
+  private animate(before: Map<string, number>, missed: Creature[]): void {
     const state = this.host.state();
     const alive = new Map([state.hero, ...state.monsters].map((c) => [c.id, c]));
-    const tweens: Phaser.Types.Tweens.TweenBuilderConfig[] = [];
+    const tweens = missed.map((target) => this.missTween(target));
 
     for (const [id, image] of this.actors) {
       const creature = alive.get(id);
@@ -133,10 +172,8 @@ export class CryptScene extends Phaser.Scene {
     }
   }
 
-  /** Zoom inteiro (pixel nítido) que mostra pelo menos 8 quadrados no lado menor. */
   private fit(): void {
     const { width, height } = this.scale.gameSize;
-    const zoom = Math.floor(Math.min(width, height) / (TILE * 8));
-    this.cameras.main.setZoom(Phaser.Math.Clamp(zoom, 2, 3));
+    this.cameras.main.setZoom(mapZoom(width, height));
   }
 }

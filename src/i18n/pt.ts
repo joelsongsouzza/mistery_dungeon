@@ -16,8 +16,9 @@ export const pt = {
   'log.secondWind': 'Retomar o Fôlego (d10 {roll}): +{healed} PV.',
   'log.reactionsOn': 'Reações ligadas.',
   'log.reactionsOff': 'Reações desligadas.',
-  'log.descend': 'Você desce para o andar {floor}.',
-  'log.won': 'Você saiu vivo da cripta!',
+  'log.descend': 'Você desce para o andar {floor} e descansa: PV e Fôlego restaurados.',
+  'log.sap': '{target} perde o equilíbrio: desvantagem no próximo ataque.',
+  'log.won': 'Você escapou da cripta!',
   'log.lost': 'Você caiu na cripta.',
 
   'hud.hp': 'PV {hp}/{max}',
@@ -32,6 +33,9 @@ export const pt = {
   'button.newGame': 'Novo jogo',
   'button.credits': 'Créditos',
   'button.close': 'Fechar',
+
+  'fx.miss': 'errou',
+  'confirm.newGame': 'Começar um novo jogo? A partida atual será perdida.',
 
   'end.won': 'Vitória!',
   'end.lost': 'Derrota',

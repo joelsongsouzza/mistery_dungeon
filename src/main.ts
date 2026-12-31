@@ -1,12 +1,11 @@
 import * as Phaser from 'phaser';
-import { newGame } from './game/state';
+import { FLOORS, newGame } from './game/state';
 import type { Action } from './game/turn';
 import { detectLang, type Key, type Lang, t } from './i18n';
-import { canSecondWind, keyToAction } from './input/input';
+import { canSecondWind, keyToAction, needsConfirm } from './input/input';
 import { CryptScene } from './scenes/CryptScene';
 import './style.css';
 
-const FLOORS = 3;
 const LOG_LINES = 4;
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -19,7 +18,11 @@ const seed = () => Math.floor(Math.random() * 2 ** 32);
 let state = newGame(seed());
 let lang: Lang = detectLang(navigator.language);
 
-const scene = new CryptScene({ state: () => state, changed: render });
+const scene = new CryptScene({
+  state: () => state,
+  changed: render,
+  missText: () => t(lang, 'fx.miss'),
+});
 
 function render(): void {
   const say = (key: Key, params?: Record<string, string | number>) => t(lang, key, params);
@@ -74,9 +77,15 @@ button('language').onclick = () => {
   lang = lang === 'pt' ? 'en' : 'pt';
   render();
 };
-button('newGame').onclick = restart;
+button('newGame').onclick = () => {
+  if (!needsConfirm(state) || window.confirm(t(lang, 'confirm.newGame'))) restart();
+};
 button('endNewGame').onclick = restart;
-button('openCredits').onclick = () => credits.showModal();
+button('openCredits').onclick = () => {
+  credits.showModal();
+  // O foco vai para o botão Fechar, no fim; o texto começa do topo.
+  credits.scrollTop = 0;
+};
 button('closeCredits').onclick = () => credits.close();
 // Clicar não dá foco: assim o espaço continua sendo "esperar".
 for (const b of document.querySelectorAll('button')) {

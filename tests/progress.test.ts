@@ -36,7 +36,7 @@ function doomed(): GameState {
 const snapshot = ({ rng: _, ...rest }: GameState) => structuredClone(rest);
 
 describe('escada', () => {
-  it('leva ao próximo andar mantendo PV e usos, com novos monstros', () => {
+  it('leva ao próximo andar restaurando PV e Fôlego, com novos monstros', () => {
     const state = atStairs(1);
     state.hero.hp = 5;
     state.secondWindUses = 1;
@@ -45,11 +45,11 @@ describe('escada', () => {
 
     expect(state.floorNumber).toBe(2);
     expect(state.status).toBe('playing');
-    expect(state.hero.hp).toBe(5);
-    expect(state.secondWindUses).toBe(1);
+    expect(state.hero.hp).toBe(state.hero.maxHp);
+    expect(state.secondWindUses).toBe(2);
     expect(state.floor).not.toBe(previous);
     expect(state.hero.pos).toEqual(state.floor.start);
-    expect(state.monsters).toHaveLength(5);
+    expect(state.monsters).toHaveLength(3);
     expect(state.monsters.every((m) => m.id.includes('-2-'))).toBe(true);
     expect(state.turn).toBe(1);
     expect(state.log).toEqual([{ key: 'log.descend', params: { floor: 2 } }]);

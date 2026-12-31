@@ -20,7 +20,10 @@ const LOG: [string, Record<string, string | number>?][] = [
   ['log.reactionsOn'],
   ['log.reactionsOff'],
   ['log.descend', { floor: 2 }],
+  ['log.sap', { target: 'zombie' }],
   ['log.won'],
+  ['fx.miss'],
+  ['confirm.newGame'],
   ['log.lost'],
 ];
 
@@ -52,6 +55,12 @@ describe('t', () => {
         if (typeof value === 'number') expect(text).toContain(String(value));
       }
     }
+  });
+
+  it('textos de vitória e de descanso', () => {
+    expect(t('pt', 'log.won')).toBe('Você escapou da cripta!');
+    expect(t('pt', 'log.descend', { floor: 2 })).toMatch(/PV.*Fôlego/);
+    expect(t('en', 'log.descend', { floor: 2 })).toMatch(/HP.*Second Wind/);
   });
 
   it('traduz os nomes das criaturas', () => {

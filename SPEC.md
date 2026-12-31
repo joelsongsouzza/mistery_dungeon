@@ -156,6 +156,8 @@ Exemplos: cripta antiga (esqueletos, zumbis, carniçais), caverna de goblins (go
 - Recrutamento de 2 ou 3 companheiros.
 - Progresso salvo no próprio navegador, com **exportar e importar arquivo** para passar entre celular e computador.
 
+Regra da casa na primeira fatia jogável: descer a escada vale como descanso e restaura os PV e o Retomar o Fôlego.
+
 Depois, em etapas: todas as classes, pacotes de conteúdo, novos cenários e história. O jogo já nasce preparado para receber pacotes.
 
 ## 9.1 Visual ✅

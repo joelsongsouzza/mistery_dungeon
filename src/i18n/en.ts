@@ -17,7 +17,8 @@ export const en: Record<keyof typeof pt, string> = {
   'log.secondWind': 'Second Wind (d10 {roll}): +{healed} HP.',
   'log.reactionsOn': 'Reactions on.',
   'log.reactionsOff': 'Reactions off.',
-  'log.descend': 'You go down to floor {floor}.',
+  'log.descend': 'You go down to floor {floor} and rest: HP and Second Wind restored.',
+  'log.sap': '{target} is off balance: disadvantage on its next attack.',
   'log.won': 'You made it out of the crypt alive!',
   'log.lost': 'You fell in the crypt.',
 
@@ -33,6 +34,9 @@ export const en: Record<keyof typeof pt, string> = {
   'button.newGame': 'New game',
   'button.credits': 'Credits',
   'button.close': 'Close',
+
+  'fx.miss': 'miss',
+  'confirm.newGame': 'Start a new game? Your current run will be lost.',
 
   'end.won': 'Victory!',
   'end.lost': 'Defeat',

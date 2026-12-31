@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createMonster } from '../src/data/srd/monsters';
 import { type GameState, newGame } from '../src/game/state';
-import { canSecondWind, keyToAction, tapToAction } from '../src/input/input';
+import { canSecondWind, keyToAction, tapToAction, mapZoom, needsConfirm } from '../src/input/input';
 
 /** Sala aberta 5x5 com o herói no meio (2,2). */
 function setup(): GameState {
@@ -86,5 +86,27 @@ describe('canSecondWind', () => {
     expect(canSecondWind({ ...state, secondWindUses: 0 })).toBe(false);
     expect(canSecondWind({ ...state, bonusUsed: true })).toBe(false);
     expect(canSecondWind({ ...state, status: 'lost' })).toBe(false);
+  });
+});
+
+describe('confirmar novo jogo', () => {
+  it('só com a partida em andamento e depois do turno 0', () => {
+    const state = newGame(1);
+    expect(needsConfirm(state)).toBe(false);
+    state.turn = 1;
+    expect(needsConfirm(state)).toBe(true);
+    for (const status of ['won', 'lost'] as const) expect(needsConfirm({ ...state, status })).toBe(false);
+  });
+});
+
+describe('zoom do mapa', () => {
+  it.each([
+    [390, 520, 2], // celular em pé
+    [494, 390, 2], // celular deitado
+    [930, 720, 3], // computador
+    [1600, 1000, 3],
+    [300, 300, 2],
+  ])('%i x %i usa zoom %i', (width, height, zoom) => {
+    expect(mapZoom(width, height)).toBe(zoom);
   });
 });

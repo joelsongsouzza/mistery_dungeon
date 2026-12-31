@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Floor } from '../src/dungeon/types';
 import { createHero } from '../src/data/srd/hero';
 import { createMonster } from '../src/data/srd/monsters';
-import { type GameState, moveCreature, newGame } from '../src/game/state';
+import { attack, type GameState, moveCreature, newGame, spawnMonsters } from '../src/game/state';
 import { act } from '../src/game/turn';
-import type { Rng } from '../src/rules/rng';
+import { createRng, type Rng } from '../src/rules/rng';
 import type { Creature, Pos } from '../src/rules/types';
 
 /** Devolve os valores na ordem dada; reclama se o jogo sortear além deles. */
@@ -82,8 +82,8 @@ describe('jogada inválida', () => {
 
 describe('ataque', () => {
   it('andar contra um monstro adjacente vira ataque', () => {
-    // herói: d20 10, dano 4; esqueleto: d20 1
-    const state = setup(corridor, [monster('skeleton', 2)], scripted(10, 4, 1));
+    // herói: d20 10, dano 4; esqueleto (com desvantagem): d20 1 e 1
+    const state = setup(corridor, [monster('skeleton', 2)], scripted(10, 4, 1, 1));
     act(state, { type: 'move', dir: east });
     expect(state.turn).toBe(1);
     expect(state.hero.pos).toEqual({ x: 1, y: 1 });
@@ -92,7 +92,7 @@ describe('ataque', () => {
       key: 'log.hit',
       params: { attacker: 'hero', target: 'skeleton', roll: 10, total: 15, damage: 7 },
     });
-    expect(keys(state)).toEqual(['log.hit', 'log.miss']);
+    expect(keys(state)).toEqual(['log.hit', 'log.sap', 'log.miss']);
   });
 
   it('monstro morto sai do jogo e não age', () => {
@@ -107,15 +107,15 @@ describe('ataque', () => {
   it('registra o Undead Fortitude e a vulnerabilidade', () => {
     const zombie = { ...monster('zombie', 2), hp: 1 };
     // ataque 10, dano 1, salvaguarda 20; zumbi erra
-    const state = setup(corridor, [zombie], scripted(10, 1, 20, 1));
+    const state = setup(corridor, [zombie], scripted(10, 1, 20, 1, 1));
     act(state, { type: 'attack', targetId: zombie.id });
-    expect(keys(state)).toEqual(['log.hit', 'log.fortitude', 'log.miss']);
+    expect(keys(state)).toEqual(['log.hit', 'log.fortitude', 'log.sap', 'log.miss']);
 
     const skeleton = monster('skeleton', 2);
-    const other = setup(corridor, [skeleton], scripted(15, 1, 1));
+    const other = setup(corridor, [skeleton], scripted(15, 1, 1, 1));
     other.hero.attack.type = 'bludgeoning';
     act(other, { type: 'attack', targetId: skeleton.id });
-    expect(keys(other)).toEqual(['log.hit', 'log.vulnerable', 'log.miss']);
+    expect(keys(other)).toEqual(['log.hit', 'log.vulnerable', 'log.sap', 'log.miss']);
   });
 
   it('não bate em herói caído, nem deixa ele agir', () => {
@@ -206,6 +206,66 @@ describe('reação', () => {
   });
 });
 
+describe('maestria Sap da espada longa', () => {
+  it('quem é acertado ataca com desvantagem (vale o menor d20)', () => {
+    // herói acerta (d20 10, dano 1); esqueleto rola 19 e 2: vale o 2
+    const state = setup(corridor, [monster('skeleton', 2)], scripted(10, 1, 19, 2));
+    act(state, { type: 'attack', targetId: state.monsters[0]!.id });
+    expect(keys(state)).toEqual(['log.hit', 'log.sap', 'log.miss']);
+    expect(state.log.at(-1)!.params).toMatchObject({ roll: 2 });
+    expect(state.hero.hp).toBe(state.hero.maxHp);
+  });
+
+  it('errar não aplica nada', () => {
+    const state = setup(corridor, [monster('skeleton', 2)], scripted(1, 1));
+    act(state, { type: 'attack', targetId: state.monsters[0]!.id });
+    expect(keys(state)).toEqual(['log.miss', 'log.miss']);
+  });
+
+  it('é gasta no primeiro ataque, mesmo depois de dois acertos (não acumula)', () => {
+    const skeleton = monster('skeleton', 3);
+    const state = setup(corridor, [skeleton], scripted(10, 1, 10, 1, 1, 1, 1));
+    state.hero.pos = { x: 4, y: 1 };
+    // Dois acertos do herói sem o esqueleto atacar no meio.
+    attack(state, state.hero, skeleton);
+    attack(state, state.hero, skeleton);
+    attack(state, skeleton, state.hero); // desvantagem: 2 dados
+    attack(state, skeleton, state.hero); // normal: 1 dado
+    expect(keys(state).filter((k) => k === 'log.miss')).toHaveLength(2);
+  });
+
+  it('vale para o ataque de oportunidade', () => {
+    const skeleton = monster('skeleton', 3);
+    const state = setup(corridor, [skeleton], scripted(10, 1, 19, 2));
+    state.hero.pos = { x: 4, y: 1 };
+    attack(state, state.hero, skeleton);
+    moveCreature(state, state.hero, { x: 5, y: 1 });
+    expect(keys(state)).toEqual(['log.hit', 'log.sap', 'log.opportunity', 'log.miss']);
+  });
+
+  it('vence no começo do próximo turno do herói', () => {
+    // O zumbi não anda no 1º turno, então não usa a desvantagem.
+    const zombie = monster('zombie', 3);
+    const state = setup(corridor, [zombie], scripted(1));
+    zombie.sapped = true;
+    state.hero.pos = { x: 4, y: 1 };
+    zombie.pos = { x: 3, y: 1 };
+    act(state, { type: 'wait' }); // um só d20: já venceu
+    expect(keys(state)).toEqual(['log.miss']);
+  });
+});
+
+describe('erro', () => {
+  it('registra quem atacou quem, para a animação', () => {
+    const state = setup(corridor, [monster('skeleton', 2)], scripted(1, 1));
+    act(state, { type: 'attack', targetId: 'skeleton-2-1' });
+    expect(state.log.map((e) => e.at)).toEqual([
+      { attacker: 'hero', target: 'skeleton-2-1' },
+      { attacker: 'skeleton-2-1', target: 'hero' },
+    ]);
+  });
+});
+
 describe('Retomar o Fôlego', () => {
   it('cura sem gastar turno, 1 vez por turno e 2 por jogo', () => {
     const state = setup(corridor, [], scripted(3, 10));
@@ -276,13 +336,13 @@ describe('percepção e iniciativa', () => {
 });
 
 describe('newGame', () => {
-  it('monta o andar 1 com 2 esqueletos e 2 zumbis fora da sala inicial', () => {
+  it('monta o andar 1 com 1 esqueleto e 1 zumbi fora da sala inicial', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const state = newGame(seed);
       const start = state.floor.rooms[0]!;
-      expect(state.monsters.map((m) => m.kind).sort()).toEqual(['skeleton', 'skeleton', 'zombie', 'zombie']);
-      expect(new Set(state.monsters.map((m) => m.id)).size).toBe(4);
-      expect(new Set(state.monsters.map((m) => `${m.pos.x},${m.pos.y}`)).size).toBe(4);
+      expect(state.monsters.map((m) => m.kind).sort()).toEqual(['skeleton', 'zombie']);
+      expect(new Set(state.monsters.map((m) => m.id)).size).toBe(2);
+      expect(new Set(state.monsters.map((m) => `${m.pos.x},${m.pos.y}`)).size).toBe(2);
       for (const { pos } of state.monsters) {
         expect(state.floor.tiles[pos.y]![pos.x]).toBe('floor');
         const inStart =
@@ -299,6 +359,24 @@ describe('newGame', () => {
         reactionsOn: true,
         log: [],
       });
+    }
+  });
+
+  it.each([1, 2, 3])('o andar %i tem 1 + andar monstros, em chão livre fora da sala inicial', (n) => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const { floor } = newGame(seed);
+      const start = floor.rooms[0]!;
+      const monsters = spawnMonsters(createRng(seed), floor, n);
+      expect(monsters).toHaveLength(1 + n);
+      expect(monsters.filter((m) => m.kind === 'zombie')).toHaveLength(Math.floor((1 + n) / 2));
+      expect(new Set(monsters.map((m) => m.id)).size).toBe(1 + n);
+      expect(new Set(monsters.map((m) => `${m.pos.x},${m.pos.y}`)).size).toBe(1 + n);
+      for (const { pos } of monsters) {
+        expect(floor.tiles[pos.y]![pos.x]).toBe('floor');
+        const inStart =
+          pos.x >= start.x && pos.x < start.x + start.w && pos.y >= start.y && pos.y < start.y + start.h;
+        expect(inStart, `semente ${seed}`).toBe(false);
+      }
     }
   });
 

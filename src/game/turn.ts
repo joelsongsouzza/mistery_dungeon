@@ -67,6 +67,8 @@ export function act(state: GameState, action: Action): void {
     state.turn++;
     state.bonusUsed = false;
     for (const creature of [state.hero, ...state.monsters]) creature.reactionUsed = false;
+    // Sap dura até o começo do próximo turno de quem acertou (só o herói tem a maestria).
+    for (const monster of state.monsters) monster.sapped = false;
     const { floor } = state;
     perform();
     // Quem acabou de chegar a um andar novo não é atacado no mesmo turno.

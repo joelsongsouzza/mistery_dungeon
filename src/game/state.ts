@@ -7,7 +7,12 @@ import { applyDamage, resolveAttack } from '../rules/combat';
 import { createRng, type Rng } from '../rules/rng';
 import type { Creature, Pos } from '../rules/types';
 
-export type LogEntry = { key: string; params?: Record<string, string | number> };
+export type LogEntry = {
+  key: string;
+  params?: Record<string, string | number>;
+  /** Ids de quem atacou e de quem foi atacado, para a tela animar o erro. */
+  at?: { attacker: string; target: string };
+};
 
 export type GameState = {
   rng: Rng;
@@ -25,7 +30,10 @@ export type GameState = {
   reactionsOn: boolean;
 };
 
-/** `3 + floorNumber` monstros, metade zumbis, em qualquer sala menos a inicial. */
+export const FLOORS = 3;
+const SECOND_WIND_USES = 2;
+
+/** `1 + floorNumber` monstros, metade zumbis, em qualquer sala menos a inicial. */
 export function spawnMonsters(rng: Rng, floor: Floor, floorNumber: number): Creature[] {
   const free = floor.rooms.slice(1).flatMap((room) =>
     Array.from({ length: room.w * room.h }, (_, i) => ({
@@ -33,7 +41,7 @@ export function spawnMonsters(rng: Rng, floor: Floor, floorNumber: number): Crea
       y: room.y + Math.floor(i / room.w),
     })),
   );
-  const count = 3 + floorNumber;
+  const count = 1 + floorNumber;
   return Array.from({ length: count }, (_, i) => {
     const kind: MonsterKind = i < Math.floor(count / 2) ? 'zombie' : 'skeleton';
     const [pos] = free.splice(rng.int(0, free.length - 1), 1);
@@ -53,17 +61,15 @@ export function newGame(seed: number): GameState {
     turn: 0,
     log: [],
     status: 'playing',
-    secondWindUses: 2,
+    secondWindUses: SECOND_WIND_USES,
     bonusUsed: false,
     reactionsOn: true,
   };
 }
 
-const LAST_FLOOR = 3;
-
-/** O herói chegou à escada: desce um andar ou, no último, vence. PV e usos ficam. */
+/** O herói chegou à escada: desce um andar e descansa (PV e Fôlego voltam) ou, no último, vence. */
 export function takeStairs(state: GameState): void {
-  if (state.floorNumber === LAST_FLOOR) {
+  if (state.floorNumber === FLOORS) {
     state.status = 'won';
     state.log.push({ key: 'log.won' });
     return;
@@ -71,6 +77,8 @@ export function takeStairs(state: GameState): void {
   state.floorNumber++;
   state.floor = generateFloor(state.rng);
   state.hero.pos = { ...state.floor.start };
+  state.hero.hp = state.hero.maxHp;
+  state.secondWindUses = SECOND_WIND_USES;
   state.monsters = spawnMonsters(state.rng, state.floor, state.floorNumber);
   state.log.push({ key: 'log.descend', params: { floor: state.floorNumber } });
 }
@@ -85,10 +93,13 @@ export function attack(state: GameState, attacker: Creature, target: Creature): 
   if (attacker.hp <= 0 || target.hp <= 0) return;
 
   const result = resolveAttack(state.rng, attacker, target);
+  // A desvantagem vale para um ataque só.
+  attacker.sapped = false;
   const names = { attacker: attacker.kind, target: target.kind };
   const rolls = { roll: result.roll, total: result.roll + attacker.attack.bonus };
   if (!result.hit) {
-    state.log.push({ key: 'log.miss', params: { ...names, ...rolls } });
+    const at = { attacker: attacker.id, target: target.id };
+    state.log.push({ key: 'log.miss', params: { ...names, ...rolls }, at });
     return;
   }
 
@@ -101,7 +112,13 @@ export function attack(state: GameState, attacker: Creature, target: Creature): 
 
   const { fortitude } = applyDamage(state.rng, target, result.damage, type, result.crit);
   if (fortitude) state.log.push({ key: 'log.fortitude', params: { target: target.kind } });
-  if (target.hp > 0) return;
+  if (target.hp > 0) {
+    if (attacker.attack.sap) {
+      target.sapped = true;
+      state.log.push({ key: 'log.sap', params: { target: target.kind } });
+    }
+    return;
+  }
 
   state.log.push({ key: 'log.death', params: { target: target.kind } });
   state.monsters = state.monsters.filter((m) => m !== target);

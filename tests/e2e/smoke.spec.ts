@@ -87,6 +87,16 @@ for (const [name, size] of Object.entries(SIZES)) {
       await page.waitForTimeout(500);
       await page.keyboard.press('Space');
       expect(await turn(page)).toBe('1');
+      // Com a partida em andamento, pede confirmação: recusar mantém o jogo.
+      let asked = '';
+      page.once('dialog', (dialog) => {
+        asked = dialog.message();
+        void dialog.dismiss();
+      });
+      await page.getByRole('button', { name: 'New game' }).click();
+      expect(asked).toContain('Start a new game?');
+      expect(await turn(page)).toBe('1');
+      page.once('dialog', (dialog) => void dialog.accept());
       await page.getByRole('button', { name: 'New game' }).click();
       expect(await turn(page)).toBe('0');
     });
@@ -108,6 +118,16 @@ test.describe('toque', () => {
     await page.getByRole('button', { name: 'Reactions: on' }).tap();
     await expect(page.getByRole('button', { name: 'Reactions: off' })).toBeVisible();
   });
+});
+
+test('créditos abrem no topo em tela pequena', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto('/');
+  await page.locator('#openCredits').click();
+  const dialog = page.locator('#credits');
+  expect(await dialog.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  expect(await dialog.evaluate((e) => e.scrollTop)).toBe(0);
+  await expect(page.locator('#creditsTitle')).toBeInViewport();
 });
 
 test('tecla segurada não acumula turnos', async ({ page }) => {

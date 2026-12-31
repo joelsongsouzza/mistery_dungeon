@@ -44,6 +44,17 @@ export function tapToAction(state: GameState, tile: Pos): Action | null {
   return step(Math.round(Math.cos(angle)), Math.round(Math.sin(angle)));
 }
 
+/** Se começar outro jogo jogaria fora uma partida em andamento. */
+export function needsConfirm({ status, turn }: GameState): boolean {
+  return status === 'playing' && turn > 0;
+}
+
+/** Zoom inteiro (pixel nítido): 3 só se couberem uns 12 quadrados no lado menor do mapa. */
+export function mapZoom(width: number, height: number): number {
+  const zoom = Math.floor(Math.min(width, height) / (16 * 12));
+  return Math.min(Math.max(zoom, 2), 3);
+}
+
 /** Se o botão de Retomar o Fôlego faria alguma coisa agora. */
 export function canSecondWind(state: GameState): boolean {
   const { status, bonusUsed, secondWindUses, hero } = state;

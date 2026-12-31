@@ -10,6 +10,8 @@ export type Attack = {
   dice: [number, number];
   mod: number;
   type: DamageType;
+  /** Maestria Sap: quem é acertado tem desvantagem no próximo ataque. */
+  sap?: boolean;
 };
 
 export type Creature = {
@@ -28,4 +30,6 @@ export type Creature = {
   movement: number;
   reactionUsed: boolean;
   alerted: boolean;
+  /** Desvantagem no próximo ataque (Sap), até o turno seguinte de quem acertou. */
+  sapped?: boolean;
 };

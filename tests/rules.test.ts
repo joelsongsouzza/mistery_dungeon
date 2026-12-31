@@ -76,7 +76,7 @@ describe('criaturas', () => {
       speed: 30,
       initiativeBonus: 2,
       conSave: 4,
-      attack: { bonus: 5, dice: [1, 8], mod: 3, type: 'slashing' },
+      attack: { bonus: 5, dice: [1, 8], mod: 3, type: 'slashing', sap: true },
       vulnerabilities: [],
       undeadFortitude: false,
       movement: 0,
@@ -161,6 +161,13 @@ describe('ataque', () => {
       crit: false,
       damage: 0,
     });
+  });
+});
+
+describe('desvantagem', () => {
+  it('rola dois d20 e usa o menor, inclusive contra o 20', () => {
+    const attacker = { ...skeleton(), sapped: true };
+    expect(resolveAttack(fakeRng(20, 3), attacker, hero())).toMatchObject({ roll: 3, hit: false, crit: false });
   });
 });
 
