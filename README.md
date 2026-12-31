@@ -2,7 +2,9 @@
 
 Jogo de navegador (celular e computador) no estilo *mystery dungeon*, em pixel art, com regras de D&D 5.5e. Projeto pessoal, gratuito e não oficial.
 
-**Status:** primeira fatia jogável. Dá para explorar uma cripta de 3 andares com um guerreiro. Os desenhos ainda são provisórios.
+**Status:** primeira versão jogável (Plano 1).
+
+**Jogue aqui:** https://mystery-dungeon-seven.vercel.app (o endereço pede o seu login da Vercel).
 
 ## Como jogar
 Desça pelas escadas até o fim do 3º andar e saia vivo. Esqueletos e zumbis ficam no caminho, e os ataques usam dados de D&D (d20 para acertar).

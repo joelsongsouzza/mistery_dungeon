@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
+      useCredentials: true,
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
         name: 'Mystery Dungeon',
