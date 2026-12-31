@@ -14,7 +14,8 @@ Desça pelas escadas até o fim do 3º andar e saia vivo. Esqueletos e zumbis fi
 - **Fôlego** (Retomar o Fôlego): recupera 1d10+1 PV (pontos de vida). Não gasta o turno, vale 1 vez por turno e tem 2 usos por andar.
 - **Descanso na escada:** ao descer, seus PV voltam ao máximo e o Fôlego volta a ter 2 usos.
 - **Espada longa:** quem você acerta tem desvantagem (rola 2 dados e fica com o pior) no próximo ataque, se ele vier antes do seu próximo turno.
-- O 1º andar tem 2 monstros, o 2º tem 3 e o 3º tem 4.
+- O 1º andar tem 1 monstro, o 2º tem 2 e o 3º tem 3.
+- **Defesa:** o guerreiro tem o Estilo de Luta Defesa (+1 na CA, a dificuldade de acertá-lo).
 - **Reações:** com "sim", seu herói ataca de graça um inimigo que sai do alcance dele (ataque de oportunidade).
 - Se seus PV chegarem a 0, é derrota.
 - A partida ainda **não é salva**: fechar ou recarregar a página começa outra.

@@ -72,7 +72,7 @@ describe('criaturas', () => {
       pos: { x: 2, y: 3 },
       hp: 12,
       maxHp: 12,
-      ac: 18,
+      ac: 19,
       speed: 30,
       initiativeBonus: 2,
       conSave: 4,

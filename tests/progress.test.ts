@@ -49,7 +49,7 @@ describe('escada', () => {
     expect(state.secondWindUses).toBe(2);
     expect(state.floor).not.toBe(previous);
     expect(state.hero.pos).toEqual(state.floor.start);
-    expect(state.monsters).toHaveLength(3);
+    expect(state.monsters).toHaveLength(2);
     expect(state.monsters.every((m) => m.id.includes('-2-'))).toBe(true);
     expect(state.turn).toBe(1);
     expect(state.log).toEqual([{ key: 'log.descend', params: { floor: 2 } }]);

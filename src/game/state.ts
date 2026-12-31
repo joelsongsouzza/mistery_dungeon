@@ -33,7 +33,7 @@ export type GameState = {
 export const FLOORS = 3;
 const SECOND_WIND_USES = 2;
 
-/** `1 + floorNumber` monstros, metade zumbis, em qualquer sala menos a inicial. */
+/** `floorNumber` monstros, metade zumbis, em qualquer sala menos a inicial. */
 export function spawnMonsters(rng: Rng, floor: Floor, floorNumber: number): Creature[] {
   const free = floor.rooms.slice(1).flatMap((room) =>
     Array.from({ length: room.w * room.h }, (_, i) => ({
@@ -41,7 +41,7 @@ export function spawnMonsters(rng: Rng, floor: Floor, floorNumber: number): Crea
       y: room.y + Math.floor(i / room.w),
     })),
   );
-  const count = 1 + floorNumber;
+  const count = floorNumber;
   return Array.from({ length: count }, (_, i) => {
     const kind: MonsterKind = i < Math.floor(count / 2) ? 'zombie' : 'skeleton';
     const [pos] = free.splice(rng.int(0, free.length - 1), 1);

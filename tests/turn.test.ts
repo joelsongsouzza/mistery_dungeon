@@ -336,13 +336,13 @@ describe('percepção e iniciativa', () => {
 });
 
 describe('newGame', () => {
-  it('monta o andar 1 com 1 esqueleto e 1 zumbi fora da sala inicial', () => {
+  it('monta o andar 1 com 1 esqueleto fora da sala inicial', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const state = newGame(seed);
       const start = state.floor.rooms[0]!;
-      expect(state.monsters.map((m) => m.kind).sort()).toEqual(['skeleton', 'zombie']);
-      expect(new Set(state.monsters.map((m) => m.id)).size).toBe(2);
-      expect(new Set(state.monsters.map((m) => `${m.pos.x},${m.pos.y}`)).size).toBe(2);
+      expect(state.monsters.map((m) => m.kind).sort()).toEqual(['skeleton']);
+      expect(new Set(state.monsters.map((m) => m.id)).size).toBe(1);
+      expect(new Set(state.monsters.map((m) => `${m.pos.x},${m.pos.y}`)).size).toBe(1);
       for (const { pos } of state.monsters) {
         expect(state.floor.tiles[pos.y]![pos.x]).toBe('floor');
         const inStart =
@@ -362,15 +362,15 @@ describe('newGame', () => {
     }
   });
 
-  it.each([1, 2, 3])('o andar %i tem 1 + andar monstros, em chão livre fora da sala inicial', (n) => {
+  it.each([1, 2, 3])('o andar %i tem N monstros no andar N, em chão livre fora da sala inicial', (n) => {
     for (let seed = 1; seed <= 100; seed++) {
       const { floor } = newGame(seed);
       const start = floor.rooms[0]!;
       const monsters = spawnMonsters(createRng(seed), floor, n);
-      expect(monsters).toHaveLength(1 + n);
-      expect(monsters.filter((m) => m.kind === 'zombie')).toHaveLength(Math.floor((1 + n) / 2));
-      expect(new Set(monsters.map((m) => m.id)).size).toBe(1 + n);
-      expect(new Set(monsters.map((m) => `${m.pos.x},${m.pos.y}`)).size).toBe(1 + n);
+      expect(monsters).toHaveLength(n);
+      expect(monsters.filter((m) => m.kind === 'zombie')).toHaveLength(Math.floor(n / 2));
+      expect(new Set(monsters.map((m) => m.id)).size).toBe(n);
+      expect(new Set(monsters.map((m) => `${m.pos.x},${m.pos.y}`)).size).toBe(n);
       for (const { pos } of monsters) {
         expect(floor.tiles[pos.y]![pos.x]).toBe('floor');
         const inStart =
