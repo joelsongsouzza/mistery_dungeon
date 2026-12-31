@@ -1,4 +1,4 @@
-# Mistery Dungeon (nome provisório)
+# Mystery Dungeon (nome provisório)
 
 Jogo de navegador (celular e computador) no estilo *mystery dungeon*, em pixel art, com regras de D&D 5.5e. Projeto pessoal, gratuito e não oficial.
 
@@ -6,7 +6,8 @@ Jogo de navegador (celular e computador) no estilo *mystery dungeon*, em pixel a
 
 ## A ideia
 - Crie seu herói: classe, antecedente, espécie, atributos e aparência.
-- Explore masmorras aleatórias, por turnos, num mundo de D&D de tom heroico e sombrio.
+- Explore masmorras aleatórias, por turnos, em Forgotten Realms, com tom heroico e sombrio.
+- **Os Desaparecidos:** masmorras que mudam de forma estão engolindo pessoas, e você lidera uma companhia de resgate.
 - Resgate e recrute aliados. Cuidado: se morrerem, é de vez.
 - Adicione seu próprio conteúdo (homebrew, Unearthed Arcana etc.).
 - Português e inglês.

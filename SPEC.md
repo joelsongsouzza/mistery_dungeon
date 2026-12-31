@@ -17,7 +17,7 @@ Um jogo de navegador no estilo *mystery dungeon* (masmorra misteriosa: você exp
 - Objetivo: **todas as classes e o máximo de subclasses** e antecedentes.
 - Dá para **adicionar conteúdo personalizado** (Unearthed Arcana, homebrew etc.).
 - **Projeto pessoal**, sem intenção de ganhar dinheiro.
-- Mundo **de D&D já existente** (não é um mundo original). Qual mundo: ❓
+- Mundo: **Forgotten Realms** (cenário oficial de D&D, o mesmo de Baldur's Gate).
 - Tom **heroico e sombrio**.
 - Visual em **pixel art** no estilo *Pokémon Mystery Dungeon*.
 - Personalização básica: **nome, gênero e cabelo**, além de classe, subclasse, espécie etc.
@@ -27,7 +27,7 @@ Um jogo de navegador no estilo *mystery dungeon* (masmorra misteriosa: você exp
 - O **nível se mantém** entre missões.
 - Tem **fome** e **itens não identificados**.
 - Idiomas: **português e inglês**.
-- Existe uma **história com progressão** (premissa: ❓).
+- Existe uma **história com progressão**, com a premissa **Os Desaparecidos** (seção 6.1).
 - Masmorras **aleatórias**, mas fiéis ao cenário.
 - O código só começa depois que este documento for aprovado.
 
@@ -111,13 +111,19 @@ Cada passo ou ação sua é um turno; depois os inimigos agem. Não há tela sep
 3. **Masmorra:** vários andares aleatórios, com armadilhas, tesouros e um lugar para descanso curto.
 4. **Volta:** experiência, ouro, novos recrutas e a história avança.
 
+## 6.1 História: Os Desaparecidos ✅
+
+Masmorras que mudam de forma estão engolindo pessoas em Forgotten Realms. Você lidera uma companhia de resgate. Isso explica por que cada masmorra é diferente, e por que há gente para resgatar e recrutar.
+
+❓ Ainda falta definir: região inicial, quem está por trás das masmorras e os capítulos.
+
 ## 7. Equipe e recrutamento ✅
 
 - Grupo ativo de até 4 (o herói e 3 companheiros); os outros ficam na vila.
 - Resgatados podem querer entrar no grupo; alguns são da história, outros são gerados na hora.
 - Companheiros agem sozinhos, com ordens simples (atacar, seguir, esperar), e você pode assumir o controle.
 - **Permadeath:** aliado que morre não volta.
-- 💡 "Morrer" segue o D&D: a 0 de vida o aliado fica caído e faz testes contra a morte. Dá tempo de salvar com cura; com 3 falhas, morre de vez.
+- "Morrer" segue o D&D: a 0 de vida o aliado fica caído e faz testes contra a morte. Dá tempo de salvar com cura; com 3 falhas, morre de vez.
 - ❓ Magias de ressurreição (ex.: Revivificar) podem desfazer a morte?
 
 ## 7.1 Fome e itens ✅
@@ -153,12 +159,7 @@ Será decidida depois que as regras do jogo estiverem fechadas.
 
 ## 11. Perguntas em aberto ❓
 
-1. Qual mundo de D&D? (💡 Forgotten Realms)
-2. Qual a premissa da história? Sugestões:
-   - **A. Os Desaparecidos** (💡): masmorras que mudam de forma estão engolindo pessoas; você lidera uma companhia de resgate. Explica o sorteio, o resgate e o recrutamento.
-   - **B. A Névoa:** uma névoa sombria avança sobre a região e cada missão recupera um pedaço do mapa.
-   - **C. A Segunda Chance:** o herói voltou dos mortos com uma dívida, e precisa descobrir com quem.
-3. A tradução das regras no combate (seção 5) está boa?
-4. Ressurreição desfaz o permadeath?
-5. O progresso precisa sincronizar sozinho entre celular e computador, ou basta exportar e importar um arquivo?
-
+1. A tradução das regras no combate (seção 5) está boa?
+2. Magias de ressurreição desfazem o permadeath?
+3. O progresso precisa sincronizar sozinho entre celular e computador, ou basta exportar e importar um arquivo?
+4. Detalhes da história: região inicial, vilão e capítulos (seção 6.1).
