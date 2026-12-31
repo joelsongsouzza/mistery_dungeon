@@ -61,6 +61,22 @@ describe('generateFloor', () => {
     }
   });
 
+  it('não tem corredor com 2 quadrados de largura fora das salas', () => {
+    for (const seed of seeds) {
+      const { tiles, rooms, width, height } = floorOf(seed);
+      const outside = (x: number, y: number) =>
+        tiles[y]![x] === 'floor' &&
+        !rooms.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+      for (let y = 0; y < height - 1; y++) {
+        for (let x = 0; x < width - 1; x++) {
+          const wide =
+            outside(x, y) && outside(x + 1, y) && outside(x, y + 1) && outside(x + 1, y + 1);
+          expect(wide, `semente ${seed} em ${x},${y}`).toBe(false);
+        }
+      }
+    }
+  });
+
   it('põe o início na primeira sala e a escada na última', () => {
     for (const seed of seeds) {
       const { rooms, start, stairs } = floorOf(seed);

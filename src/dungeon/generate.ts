@@ -30,38 +30,62 @@ function center(room: Room): Pos {
   return { x: room.x + Math.floor(room.w / 2), y: room.y + Math.floor(room.h / 2) };
 }
 
-/** Corredor em L, de 1 quadrado de largura. */
-function carveCorridor(rng: Rng, tiles: Tile[][], a: Pos, b: Pos): void {
-  const horizontalFirst = rng.int(0, 1) === 0;
-  const corner = horizontalFirst ? { x: b.x, y: a.y } : { x: a.x, y: b.y };
+/** Escava um corredor em L, de 1 quadrado de largura, sobre uma cópia do mapa. */
+function carve(tiles: Tile[][], a: Pos, corner: Pos, b: Pos): Tile[][] {
+  const copy = tiles.map((row) => [...row]);
   for (const [from, to] of [[a, corner], [corner, b]] as const) {
     for (let y = Math.min(from.y, to.y); y <= Math.max(from.y, to.y); y++) {
       for (let x = Math.min(from.x, to.x); x <= Math.max(from.x, to.x); x++) {
-        tiles[y]![x] = 'floor';
+        copy[y]![x] = 'floor';
       }
     }
   }
+  return copy;
 }
 
-/** Sorteia um andar da cripta: de 4 a 7 salas ligadas em sequência. */
-export function generateFloor(rng: Rng, width = 32, height = 24): Floor {
-  let rooms: Room[] = [];
-  for (let i = 0; i < LAYOUT_TRIES && rooms.length < MIN_ROOMS; i++) {
-    rooms = placeRooms(rng, width, height);
-  }
-  if (rooms.length < MIN_ROOMS) {
-    throw new Error(`mapa ${width}x${height} pequeno demais para ${MIN_ROOMS} salas`);
-  }
+/** Se há um bloco 2x2 de chão todo fora das salas: dois corredores colados. */
+function hasWideCorridor(tiles: Tile[][], rooms: Room[]): boolean {
+  const corridor = (x: number, y: number) =>
+    tiles[y]?.[x] === 'floor' &&
+    !rooms.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+  return tiles.some((row, y) =>
+    row.some(
+      (_, x) =>
+        corridor(x, y) && corridor(x + 1, y) && corridor(x, y + 1) && corridor(x + 1, y + 1),
+    ),
+  );
+}
 
-  const tiles = Array.from({ length: height }, () => Array<Tile>(width).fill('wall'));
+/** Liga as salas em sequência; `null` se algum corredor só couber colado a outro. */
+function carveFloor(rng: Rng, rooms: Room[], width: number, height: number): Tile[][] | null {
+  let tiles = Array.from({ length: height }, () => Array<Tile>(width).fill('wall'));
   for (const room of rooms) {
     for (let y = room.y; y < room.y + room.h; y++) {
       tiles[y]!.fill('floor', room.x, room.x + room.w);
     }
   }
   for (let i = 1; i < rooms.length; i++) {
-    carveCorridor(rng, tiles, center(rooms[i - 1]!), center(rooms[i]!));
+    const a = center(rooms[i - 1]!);
+    const b = center(rooms[i]!);
+    // Os dois jeitos de dobrar o L, na ordem sorteada.
+    const corners = [{ x: b.x, y: a.y }, { x: a.x, y: b.y }];
+    if (rng.int(0, 1) === 1) corners.reverse();
+    let carved = carve(tiles, a, corners[0]!, b);
+    if (hasWideCorridor(carved, rooms)) carved = carve(tiles, a, corners[1]!, b);
+    if (hasWideCorridor(carved, rooms)) return null;
+    tiles = carved;
   }
+  return tiles;
+}
 
-  return { width, height, tiles, rooms, start: center(rooms[0]!), stairs: center(rooms.at(-1)!) };
+/** Sorteia um andar da cripta: de 4 a 7 salas ligadas em sequência. */
+export function generateFloor(rng: Rng, width = 32, height = 24): Floor {
+  for (let i = 0; i < LAYOUT_TRIES; i++) {
+    const rooms = placeRooms(rng, width, height);
+    if (rooms.length < MIN_ROOMS) continue;
+    const tiles = carveFloor(rng, rooms, width, height);
+    if (!tiles) continue;
+    return { width, height, tiles, rooms, start: center(rooms[0]!), stairs: center(rooms.at(-1)!) };
+  }
+  throw new Error(`não coube um mapa ${width}x${height} com ${MIN_ROOMS} salas`);
 }
