@@ -4,7 +4,7 @@
 Jogo de navegador no estilo *mystery dungeon* com regras de D&D 5.5e (SRD 5.2.1). A especificação está em [SPEC.md](SPEC.md).
 
 ## Fase atual
-**Planejamento concluído.** O SPEC.md está aprovado. Código só seguindo um plano aprovado em `docs/superpowers/plans/`.
+**Plano 1 concluído e publicado** (https://mystery-dungeon-seven.vercel.app; cada push na branch de produção publica de novo). Próximo: Plano 2 (criação de personagem e visual). Código só seguindo um plano aprovado em `docs/superpowers/plans/`.
 
 ## Tecnologia
 TypeScript com Phaser (ver SPEC.md, seção 10).
