@@ -173,4 +173,4 @@ Usar uma coleção de pixel art livre em camadas, como a **LPC** (*Liberated Pix
 1. **Herói cai a 0 de vida:** faz testes contra a morte como os aliados, e eles podem curá-lo. Se falhar 3 vezes ou o grupo todo cair, a missão acaba: ele volta à vila sem o ouro. Aliados ainda de pé voltam junto; os caídos fazem os testes até se salvar ou morrer.
 2. **Primeira versão:** já inclui fome, itens não identificados e os dois idiomas.
 3. **Visual:** usar a coleção LPC, com 4 direções (seção 9.1).
-4. **Também valem** as sugestões marcadas com 💡 nos pacotes de conteúdo (seção 3.2) e o tom de pele (seção 4).
+4. **Extras:** dá para escolher o tom de pele (seção 4), e o conteúdo próprio entra por arquivo ou formulário (seção 3.2).
