@@ -1,6 +1,6 @@
 # SPEC: especificação do jogo
 
-> **Status:** em revisão final. **Nada de código ainda.**
+> **Status:** aprovado. Plano de construção em `docs/superpowers/plans/`.
 > Legenda: ✅ decidido · 💡 sugestão (falta aprovar) · ❓ em aberto
 
 "SPEC" (especificação) é o documento que descreve o que o jogo faz e como se comporta.
@@ -53,7 +53,7 @@ Um **pacote de conteúdo** é um arquivo que você importa no jogo para acrescen
 - O Artífice (classe que não está no SRD).
 - *Unearthed Arcana* (material de teste da Wizards) e homebrew (conteúdo criado por fãs).
 
-💡 Como funciona:
+Como funciona ✅:
 
 - Pode adicionar: classes, subclasses, espécies, antecedentes, talentos, magias, itens e monstros.
 - Importa um arquivo ou preenche um formulário dentro do jogo.
@@ -82,7 +82,7 @@ Não há confirmação de que a política cubra jogos com clareza. Para uso pess
 2. Escolher o **antecedente**: dá o bônus nos atributos (+2 e +1, ou +1, +1 e +1) e um talento inicial.
 3. Escolher a **espécie**: dá habilidades especiais, sem bônus de atributo.
 4. Definir os 6 **atributos** (Força, Destreza, Constituição, Inteligência, Sabedoria, Carisma): valores prontos (15, 14, 13, 12, 10, 8), compra por pontos (27 pontos) ou rolagem (4 dados de 6 lados, descartando o menor).
-5. Personalizar **nome, gênero e cabelo** (estilo e cor). 💡 Também tom de pele.
+5. Personalizar **nome, gênero e cabelo** (estilo e cor). Também tom de pele.
 
 A aparência é montada em **camadas** (corpo, cabelo, armadura, arma, escudo), então o que está equipado aparece no sprite (o desenho do personagem).
 
@@ -158,7 +158,7 @@ Exemplos: cripta antiga (esqueletos, zumbis, carniçais), caverna de goblins (go
 
 Depois, em etapas: todas as classes, pacotes de conteúdo, novos cenários e história. O jogo já nasce preparado para receber pacotes.
 
-## 9.1 Visual 💡
+## 9.1 Visual ✅
 
 Usar uma coleção de pixel art livre em camadas, como a **LPC** (*Liberated Pixel Cup*), que já permite trocar cabelo, armadura e arma. Ressalva: ela anda em 4 direções (o *Pokémon Mystery Dungeon* usa 8) e algumas espécies exigiriam arte extra. Os desenhos do Pokémon não podem ser usados.
 
@@ -168,7 +168,7 @@ Usar uma coleção de pixel art livre em camadas, como a **LPC** (*Liberated Pix
 - **Phaser** (motor, um kit pronto, para jogos 2D no navegador).
 - Publicar de graça na Netlify ou Vercel (serviços de hospedagem) e deixar o jogo **instalável no celular** (PWA, um site que funciona como aplicativo).
 
-## 11. Pendências da revisão final 💡
+## 11. Regras definidas na revisão final ✅
 
 1. **Herói cai a 0 de vida:** faz testes contra a morte como os aliados, e eles podem curá-lo. Se falhar 3 vezes ou o grupo todo cair, a missão acaba: ele volta à vila sem o ouro. Aliados ainda de pé voltam junto; os caídos fazem os testes até se salvar ou morrer.
 2. **Primeira versão:** já inclui fome, itens não identificados e os dois idiomas.

@@ -4,7 +4,7 @@
 Jogo de navegador no estilo *mystery dungeon* com regras de D&D 5.5e (SRD 5.2.1). A especificação está em [SPEC.md](SPEC.md).
 
 ## Fase atual
-**Brainstorming.** Não escrever código, instalar dependências nem criar estrutura de projeto até a pessoa responsável aprovar o SPEC.md.
+**Planejamento concluído.** O SPEC.md está aprovado. Código só seguindo um plano aprovado em `docs/superpowers/plans/`.
 
 ## Tecnologia
 TypeScript com Phaser (ver SPEC.md, seção 10).
