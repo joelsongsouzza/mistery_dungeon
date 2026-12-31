@@ -1,6 +1,6 @@
 # SPEC: especificação do jogo
 
-> **Status:** rascunho, em brainstorming. **Nada de código ainda.**
+> **Status:** em revisão final. **Nada de código ainda.**
 > Legenda: ✅ decidido · 💡 sugestão (falta aprovar) · ❓ em aberto
 
 "SPEC" (especificação) é o documento que descreve o que o jogo faz e como se comporta.
@@ -115,8 +115,6 @@ Tradução das regras de D&D para esse ritmo ✅:
 
 Masmorras que mudam de forma estão engolindo pessoas em Forgotten Realms. Você lidera uma companhia de resgate. Isso explica por que cada masmorra é diferente, e por que há gente para resgatar e recrutar.
 
-💡 Proposta (falta aprovar):
-
 - **Região:** a vila-base é **Phandalin**, um povoado de fronteira na Costa da Espada, perto de Neverwinter.
 - **Vilão (criado por nós):** **o Arquiteto**, um lich (mago morto-vivo) do antigo império mágico de Netheril. Ele quer reerguer sua cidade voadora, e as masmorras são o mecanismo: cada pessoa engolida vira combustível.
 - **Mistério:** as masmorras são montadas com as lembranças dos desaparecidos, por isso mudam de forma.
@@ -168,9 +166,11 @@ Usar uma coleção de pixel art livre em camadas, como a **LPC** (*Liberated Pix
 
 - **TypeScript** (o JavaScript, linguagem dos navegadores, com verificação de erros).
 - **Phaser** (motor, um kit pronto, para jogos 2D no navegador).
-- 💡 Publicar de graça na Netlify ou Vercel (serviços de hospedagem) e deixar o jogo **instalável no celular** (PWA, um site que funciona como aplicativo).
+- Publicar de graça na Netlify ou Vercel (serviços de hospedagem) e deixar o jogo **instalável no celular** (PWA, um site que funciona como aplicativo).
 
-## 11. Perguntas em aberto ❓
+## 11. Pendências da revisão final 💡
 
-1. A proposta de história (seção 6.1) está boa?
-2. Publicar na Netlify ou Vercel e deixar instalável no celular (seção 10)?
+1. **Herói cai a 0 de vida:** faz testes contra a morte como os aliados, e eles podem curá-lo. Se falhar 3 vezes ou o grupo todo cair, a missão acaba: ele volta à vila sem o ouro. Aliados ainda de pé voltam junto; os caídos fazem os testes até se salvar ou morrer.
+2. **Primeira versão:** já inclui fome, itens não identificados e os dois idiomas.
+3. **Visual:** usar a coleção LPC, com 4 direções (seção 9.1).
+4. **Também valem** as sugestões marcadas com 💡 nos pacotes de conteúdo (seção 3.2) e o tom de pele (seção 4).
