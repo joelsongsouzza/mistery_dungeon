@@ -120,7 +120,7 @@ Cada passo ou ação sua é um turno; depois os inimigos agem. Não há tela sep
 - 💡 "Morrer" segue o D&D: a 0 de vida o aliado fica caído e faz testes contra a morte. Dá tempo de salvar com cura; com 3 falhas, morre de vez.
 - ❓ Magias de ressurreição (ex.: Revivificar) podem desfazer a morte?
 
-## Fome e itens ✅
+## 7.1 Fome e itens ✅
 
 - **Fome:** diminui enquanto você explora; sem comida, o personagem sofre penalidades.
 - **Itens não identificados:** você só sabe o que são ao identificar (magia, loja ou usando no risco).
