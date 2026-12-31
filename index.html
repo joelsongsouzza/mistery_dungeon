@@ -4,6 +4,38 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Mystery Dungeon</title>
+    <link rel="icon" href="data:," />
   </head>
-  <body></body>
+  <body>
+    <main id="app">
+      <header id="status">
+        <span id="hp"></span>
+        <span id="floor"></span>
+        <span id="turn"></span>
+      </header>
+      <div id="stage">
+        <div id="map"></div>
+        <div id="end" role="alert" hidden>
+          <h1 id="endTitle"></h1>
+          <p id="endText"></p>
+          <button type="button" id="endNewGame"></button>
+        </div>
+      </div>
+      <ul id="log" aria-live="polite"></ul>
+      <nav id="buttons">
+        <button type="button" id="secondWind"></button>
+        <button type="button" id="reactions"></button>
+        <button type="button" id="language"></button>
+        <button type="button" id="newGame"></button>
+        <button type="button" id="openCredits"></button>
+      </nav>
+    </main>
+    <dialog id="credits" aria-labelledby="creditsTitle">
+      <h2 id="creditsTitle"></h2>
+      <p id="creditsSrd" lang="en"></p>
+      <p id="creditsFan" lang="en"></p>
+      <button type="button" id="closeCredits"></button>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
